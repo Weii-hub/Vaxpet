@@ -1,0 +1,470 @@
+﻿/* =========================================================
+   PetVax System - Layout / Navbar / Footer Styles
+   ========================================================= */
+
+:root {
+    --primary-color: #2c6e49;
+    --primary-dark: #1e4d33;
+    --accent-color: #ffb703;
+    --light-bg: #f7f9f8;
+    --text-light: #ffffff;
+    --footer-bg: #1b1f23;
+}
+
+body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    background-color: var(--light-bg);
+}
+
+.body-content {
+    flex: 1 0 auto;
+    padding-top: 24px;
+    padding-bottom: 40px;
+}
+
+/* ================= HEADER / NAVBAR (tự chủ, không phụ thuộc Bootstrap) ================= */
+* {
+    box-sizing: border-box;
+}
+
+.app-navbar {
+    background: linear-gradient(100deg, #163d2c 0%, var(--primary-color) 55%, #2f7a52 100%);
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.22);
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.app-navbar-inner {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 66px;
+    position: relative;
+}
+
+.app-navbar .navbar-brand {
+    font-weight: 800;
+    font-size: 1.28rem;
+    color: var(--text-light);
+    text-decoration: none;
+    letter-spacing: 0.01em;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: transform 0.2s ease;
+}
+
+    .app-navbar .navbar-brand:hover {
+        transform: translateY(-1px);
+    }
+
+        .app-navbar .navbar-brand:hover::before {
+            transform: rotate(-12deg) scale(1.1);
+        }
+
+    .app-navbar .navbar-brand::before {
+        content: "🐾";
+        display: inline-block;
+        filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35));
+        transition: transform 0.25s ease;
+    }
+
+/* ---- Toggle button (mobile) — animate thành dấu X ---- */
+.navbar-toggler {
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 5px;
+    width: 38px;
+    height: 38px;
+    background: rgba(255, 255, 255, 0.08);
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    padding: 0;
+    transition: background 0.2s ease;
+}
+
+    .navbar-toggler:hover {
+        background: rgba(255, 255, 255, 0.16);
+    }
+
+    .navbar-toggler span {
+        display: block;
+        width: 20px;
+        height: 2px;
+        background: #fff;
+        border-radius: 2px;
+        transition: transform 0.25s ease, opacity 0.2s ease;
+    }
+
+    .navbar-toggler[aria-expanded="true"] span:nth-child(1) {
+        transform: translateY(7px) rotate(45deg);
+    }
+
+    .navbar-toggler[aria-expanded="true"] span:nth-child(2) {
+        opacity: 0;
+    }
+
+    .navbar-toggler[aria-expanded="true"] span:nth-child(3) {
+        transform: translateY(-7px) rotate(-45deg);
+    }
+
+/* ---- Nav collapse wrapper ---- */
+.nav-collapse {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex: 1;
+    margin-left: 36px;
+}
+
+.app-navbar .navbar-nav {
+    display: flex;
+    align-items: center;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    gap: 4px;
+}
+
+.app-navbar .navbar-nav-end {
+    gap: 8px;
+}
+
+.app-navbar .nav-item {
+    position: relative;
+}
+
+.app-navbar .nav-link {
+    display: inline-flex;
+    align-items: center;
+    color: rgba(255, 255, 255, 0.88);
+    font-weight: 500;
+    font-size: 0.94rem;
+    text-decoration: none;
+    padding: 10px 14px;
+    border-radius: 8px;
+    white-space: nowrap;
+    position: relative;
+    transition: background 0.2s ease, color 0.2s ease, transform 0.15s ease;
+}
+
+    .app-navbar .nav-link::after {
+        content: "";
+        position: absolute;
+        left: 14px;
+        right: 14px;
+        bottom: 6px;
+        height: 2px;
+        background: var(--accent-color);
+        border-radius: 2px;
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform 0.25s ease;
+    }
+
+    .app-navbar .nav-link:hover {
+        color: #fff;
+        background: rgba(255, 255, 255, 0.1);
+        transform: translateY(-1px);
+    }
+
+        .app-navbar .nav-link:hover::after {
+            transform: scaleX(1);
+        }
+
+    .app-navbar .nav-link:focus-visible {
+        outline: 2px solid var(--accent-color);
+        outline-offset: 1px;
+    }
+
+.nav-link-btn {
+    background: linear-gradient(135deg, var(--accent-color), #ff9d1f) !important;
+    color: var(--primary-dark) !important;
+    font-weight: 700 !important;
+    box-shadow: 0 4px 14px rgba(255, 183, 3, 0.35);
+}
+
+    .nav-link-btn::after {
+        display: none;
+    }
+
+    .nav-link-btn:hover {
+        box-shadow: 0 6px 18px rgba(255, 183, 3, 0.5);
+        transform: translateY(-2px) !important;
+    }
+
+/* ---- Dropdown ---- */
+.dropdown-toggle {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+}
+
+.caret {
+    width: 0;
+    height: 0;
+    border-left: 4px solid transparent;
+    border-right: 4px solid transparent;
+    border-top: 5px solid rgba(255, 255, 255, 0.75);
+    transition: transform 0.2s ease;
+}
+
+.dropdown-toggle:has(+ .dropdown-menu.open) .caret {
+    transform: rotate(180deg);
+}
+
+.app-navbar .dropdown-menu {
+    display: block;
+    position: absolute;
+    top: calc(100% + 10px);
+    left: 0;
+    min-width: 240px;
+    background: #fff;
+    border: none;
+    border-radius: 12px;
+    box-shadow: 0 16px 40px rgba(10, 30, 20, 0.28);
+    overflow: hidden;
+    list-style: none;
+    margin: 0;
+    padding: 8px;
+    z-index: 1001;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-8px) scale(0.98);
+    transform-origin: top left;
+    transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s;
+}
+
+    .app-navbar .dropdown-menu::before {
+        content: "";
+        position: absolute;
+        top: -6px;
+        left: 22px;
+        width: 12px;
+        height: 12px;
+        background: #fff;
+        transform: rotate(45deg);
+        border-radius: 2px;
+    }
+
+    .app-navbar .dropdown-menu.open {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0) scale(1);
+    }
+
+    .app-navbar .dropdown-menu li {
+        list-style: none;
+    }
+
+.app-navbar .dropdown-item {
+    display: block;
+    padding: 10px 12px;
+    color: var(--primary-dark);
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 500;
+    border-radius: 8px;
+    white-space: nowrap;
+    transition: background 0.15s ease, color 0.15s ease, padding-left 0.15s ease;
+}
+
+    .app-navbar .dropdown-item:hover {
+        background: linear-gradient(90deg, var(--primary-color), #34875a);
+        color: #fff;
+        padding-left: 16px;
+    }
+
+.app-navbar .user-greeting {
+    color: var(--accent-color);
+    font-weight: 600;
+    font-size: 0.9rem;
+    padding: 10px 6px;
+}
+
+    .app-navbar .user-greeting strong {
+        color: #fff;
+    }
+
+/* ---- Mobile ---- */
+@media (max-width: 860px) {
+    .navbar-toggler {
+        display: flex;
+    }
+
+    .nav-collapse {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: var(--primary-dark);
+        flex-direction: column;
+        align-items: stretch;
+        margin: 0;
+        padding: 10px 20px 18px;
+        box-shadow: 0 12px 24px rgba(0, 0, 0, 0.3);
+        opacity: 0;
+        transform: translateY(-8px);
+        transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+        .nav-collapse.open {
+            display: flex;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+    .app-navbar .navbar-nav {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 2px;
+        width: 100%;
+    }
+
+    .app-navbar .navbar-nav-end {
+        margin-top: 10px;
+        padding-top: 10px;
+        border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .app-navbar .nav-link {
+        padding: 11px 10px;
+        width: 100%;
+    }
+
+        .app-navbar .nav-link::after {
+            display: none;
+        }
+
+    .app-navbar .dropdown-menu {
+        position: static;
+        box-shadow: none;
+        background: rgba(255, 255, 255, 0.06);
+        margin-top: 2px;
+        opacity: 1;
+        visibility: visible;
+        transform: none;
+        display: none;
+    }
+
+        .app-navbar .dropdown-menu::before {
+            display: none;
+        }
+
+        .app-navbar .dropdown-menu.open {
+            display: block;
+        }
+
+    .app-navbar .dropdown-item {
+        color: #fff;
+    }
+
+        .app-navbar .dropdown-item:hover {
+            background: rgba(255, 255, 255, 0.14);
+            padding-left: 12px;
+        }
+}
+
+/* Role badges (tuỳ chọn, dùng nếu muốn hiển thị vai trò cạnh tên user) */
+.role-badge {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    margin-left: 6px;
+}
+
+    .role-badge.admin {
+        background-color: #e63946;
+        color: #fff;
+    }
+
+    .role-badge.vet {
+        background-color: #457b9d;
+        color: #fff;
+    }
+
+    .role-badge.customer {
+        background-color: #2a9d8f;
+        color: #fff;
+    }
+
+/* ================= ALERTS ================= */
+.alert {
+    border-radius: 8px;
+    margin-bottom: 20px;
+}
+
+/* ================= FOOTER ================= */
+.app-footer {
+    flex-shrink: 0;
+    background-color: var(--footer-bg);
+    color: #cfd8dc;
+    padding: 40px 0 20px;
+    margin-top: 40px;
+}
+
+    .app-footer h5 {
+        color: #fff;
+        font-weight: 600;
+        margin-bottom: 12px;
+    }
+
+    .app-footer p {
+        color: #b0bec5;
+        font-size: 0.92rem;
+        line-height: 1.6;
+    }
+
+    .app-footer .footer-links {
+        list-style: none;
+        padding-left: 0;
+    }
+
+        .app-footer .footer-links li {
+            margin-bottom: 8px;
+        }
+
+        .app-footer .footer-links a {
+            color: #b0bec5;
+            text-decoration: none;
+            transition: color 0.2s ease;
+        }
+
+            .app-footer .footer-links a:hover {
+                color: var(--accent-color);
+            }
+
+    .app-footer hr {
+        border-color: rgba(255, 255, 255, 0.1);
+        margin: 24px 0 16px;
+    }
+
+    .app-footer p.text-center {
+        color: #78909c;
+        font-size: 0.85rem;
+    }
+
+/* ================= RESPONSIVE ================= */
+@media (max-width: 576px) {
+    .app-navbar .navbar-nav {
+        text-align: center;
+    }
+
+    .app-footer .col-md-4 {
+        margin-bottom: 24px;
+    }
+}

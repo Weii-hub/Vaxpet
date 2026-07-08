@@ -1,0 +1,177 @@
+﻿@model dynamic
+@{
+    Response.Cache.SetCacheability(HttpCacheability.NoCache);
+    Response.Cache.SetExpires(DateTime.UtcNow.AddHours(-1));
+    Response.Cache.SetNoStore();
+
+    // ── LẤY THÔNG TIN NGƯỜI DÙNG TỪ SESSION ─────────────────────────────
+    var fullName = Session["FullName"]?.ToString() ?? "Thành viên";
+    var initial = fullName.Length > 0 ? fullName[0].ToString().ToUpper() : "U";
+    var currentRole = Session["RoleName"]?.ToString().Trim().ToLower() ?? "";
+
+    // Tạo Biệt danh ngắn gọn (Lấy từ cuối cùng của Họ Tên - Ví dụ: "Nguyễn Văn Anh" -> "Anh")
+    var splitName = fullName.Trim().Split(' ');
+    var nickName = splitName.Length > 0 ? splitName[splitName.Length - 1] : "Thành viên";
+
+    // ── ĐỊNH CẤU HÌNH MẶC ĐỊNH CHO VET ───────────────────────────────
+    string logoIcon = "🩺";
+    string logoText = "PetCare Vet";
+    string roleBadgeText = "Bác sĩ " + nickName; // Hiển thị dạng biệt danh: Bác sĩ Anh
+    string roleColor = "#10b981";
+
+    string profileAction = "Profile";
+    string defaultAction = "ScheduleList";
+    string defaultController = "Vet";
+    string defaultArea = "";
+
+    // ── ĐỊNH CẤU HÌNH CHO ADMIN ──────────────────────────────────────
+    if (currentRole == "admin")
+    {
+        logoIcon = "⚙️";
+        logoText = "PetVax Admin";
+        roleBadgeText = "Quản trị viên";
+        roleColor = "#ef4444";
+
+        profileAction = "Profile";
+        defaultAction = "OverviewReport";
+        defaultController = "Admin";
+        defaultArea = "Admin";
+    }
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewBag.Title - @logoText</title>
+
+    <link rel="stylesheet" href="~/css/dashboard.css" />
+    <link rel="stylesheet" href="~/css/vet-style.css" />
+    <style>
+        .sidebar-user-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            margin: 8px 12px;
+            text-decoration: none;
+            color: inherit;
+            transition: all 0.2s ease;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+            .sidebar-user-link:hover {
+                background-color: rgba(255, 255, 255, 0.08);
+                transform: translateY(-1px);
+            }
+        .dashboard-nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            color: #94a3b8;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.2s;
+            font-size: 14px;
+        }
+
+            .dashboard-nav-link:hover {
+                background: #1e293b;
+                color: #3b82f6;
+            }
+    </style>
+</head>
+<body>
+    <div class="dash-layout">
+
+        @* ══════════════════════════════════════════
+                     SIDEBAR ĐIỀU HƯỚNG NỘI BỘ
+            ══════════════════════════════════════════ *@
+        <aside class="dash-sidebar" id="sidebar">
+
+            <a href="@Url.Action(defaultAction, defaultController, new { area = defaultArea })" class="sidebar-logo">
+                <div class="logo-icon">@logoIcon</div>
+                <span class="logo-name">@logoText</span>
+            </a>
+
+            <a href="@Url.Action(profileAction, defaultController, new { area = defaultArea })" class="sidebar-user-link">
+                <div class="user-ava-dynamic" style="width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; color: #fff; font-size: 16px; background-color: @roleColor; flex-shrink: 0;">
+                    @initial
+                </div>
+                <div class="user-meta" style="display: flex; flex-direction: column; min-width: 0;">
+                    <div class="user-meta-name" style="font-weight: 600; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 140px; font-size: 14px;">
+                        @fullName
+                    </div>
+                    <div class="user-meta-role" style="color: @roleColor; display: flex; align-items: center; gap: 4px; font-size: 12px; margin-top: 2px;">
+                        @roleBadgeText
+                    </div>
+                </div>
+            </a>
+            @* ── MENU CHỈ RENDER CHO ADMIN HOẶC VET ───────────────── *@
+        <nav class="sidebar-nav">
+            @if (currentRole == "admin")
+            {
+                <div class="nav-label">Thống kê & Báo cáo</div>
+                <a href="@Url.Action("OverviewReport", "Admin", new { area = "Admin" })" class="nav-item @(ViewContext.RouteData.Values["action"]?.ToString() == "OverviewReport" ? "active" : "")">
+                    <span class="nav-icon">📊</span> Tổng quan hệ thống
+                </a>
+
+                <div class="nav-label">Quản lý tài nguyên</div>
+                <a href="@Url.Action("UserManagement", "Admin", new { area = "Admin" })" class="nav-item @(ViewContext.RouteData.Values["action"]?.ToString() == "UserManagement" ? "active" : "")">
+                    <span class="nav-icon">👥</span> Quản lý người dùng
+                </a>
+                <a href="@Url.Action("VaccineManagement", "Admin", new { area = "Admin" })" class="nav-item @(ViewContext.RouteData.Values["action"]?.ToString() == "VaccineManagement" ? "active" : "")">
+                    <span class="nav-icon">💉</span> Danh mục Vắc-xin
+                </a>
+            }
+            else // Mặc định hiển thị Menu cho Bác sĩ (Vet)
+            {
+                <div class="nav-label">Nghiệp vụ lịch hẹn</div>
+                <a href="@Url.Action("ScheduleList", "Vet", new { area = "" })" class="nav-item @(ViewContext.RouteData.Values["action"]?.ToString() == "ScheduleList" ? "active" : "")">
+                    <span class="nav-icon">📅</span> Lịch hẹn chờ tiêm
+                </a>
+
+                <div class="nav-label">Quản lý lâm sàng</div>
+                <a href="@Url.Action("SearchPet", "Vet", new { area = "" })" class="nav-item @(ViewContext.RouteData.Values["action"]?.ToString() == "SearchPet" || ViewContext.RouteData.Values["action"]?.ToString() == "PetMedicalHistory" ? "active" : "")">
+                    <span class="nav-icon">🔍</span> Tra cứu & Vào sổ tiêm
+                </a>
+                <a href="@Url.Action("SearchAndDetails", "Vet", new { mode = "fullscreen" })" class="dashboard-nav-link">
+                    <span class="icon">🐾</span>
+                    <span>Quản lý Lâm sàng (Full)</span>
+                </a>
+            }
+        </nav>
+
+            <div class="sidebar-footer">
+                @using (Html.BeginForm("Logout", "Account", FormMethod.Post, new { @class = "logout-form" }))
+                {
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="logout-btn">
+                        <span class="nav-icon">⏻</span> Đăng xuất
+                    </button>
+                }
+            </div>
+        </aside>
+
+        @* ══════════════════════════════════════════
+                     MAIN CONTENT AREA
+            ══════════════════════════════════════════ *@
+        <div class="dash-main">
+            <header class="dash-topbar">
+                <span class="topbar-breadcrumb">
+                    @logoText / <span>@ViewBag.Title</span>
+                </span>
+                <div class="topbar-space"></div>
+                <span class="topbar-date">@DateTime.Today.ToString("dd/MM/yyyy")</span>
+            </header>
+
+            <div class="dash-body">
+                @RenderBody()
+            </div>
+        </div>
+
+    </div>
+</body>
+</html>

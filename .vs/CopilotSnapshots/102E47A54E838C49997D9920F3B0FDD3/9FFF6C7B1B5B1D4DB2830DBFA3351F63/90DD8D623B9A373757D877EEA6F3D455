@@ -1,0 +1,326 @@
+﻿@{
+    Layout = null;
+    ViewBag.Title = "Bảng điều khiển";
+
+    // ── Lấy dữ liệu từ ViewBag ──────────────────────────────────────
+    var fullName = Session["FullName"]?.ToString() ?? "Bạn";
+    var initial = fullName.Length > 0 ? fullName[0].ToString().ToUpper() : "U";
+    var today = (DateTime)ViewBag.Today;
+    var totalPets = (int)ViewBag.TotalPets;
+    var pendingCount = (int)ViewBag.PendingCount;
+    var overdueCount = (int)ViewBag.OverdueCount;
+
+    var upcoming = ViewBag.UpcomingReminders as IEnumerable<WebTiemPet.Models.REMINDERS_SCHEDULE>;
+    var overdue = ViewBag.OverdueReminders as IEnumerable<WebTiemPet.Models.REMINDERS_SCHEDULE>;
+    var pets = ViewBag.Pets as IEnumerable<WebTiemPet.Models.PETS>;
+
+    // ── Helper emoji theo Species ────────────────────────────────────
+    Func<string, string> PetEmoji = (species) =>
+    {
+        if (string.IsNullOrEmpty(species)) return "🐾";
+        var s = species.ToLower();
+        if (s.Contains("chó") || s.Contains("dog")) return "🐶";
+        if (s.Contains("mèo") || s.Contains("cat")) return "🐱";
+        if (s.Contains("thỏ") || s.Contains("rabbit")) return "🐰";
+        if (s.Contains("chim") || s.Contains("bird")) return "🐦";
+        return "🐾";
+    };
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard — PetCare</title>
+    <link rel="stylesheet" href="~/css/dashboard.css" />
+</head>
+<body>
+    <div class="dash-layout">
+
+        @* ══════════════════════════════════════════
+               SIDEBAR
+            ══════════════════════════════════════════ *@
+        <div class="sidebar-overlay" id="overlay" onclick="closeSidebar()"></div>
+
+        <aside class="dash-sidebar" id="sidebar">
+
+            <a href="@Url.Action("Index","Home")" class="sidebar-logo">
+                <div class="logo-icon">🐾</div>
+                <span class="logo-name">PetCare</span>
+            </a>
+
+            <div class="sidebar-user">
+                <div class="user-ava">@initial</div>
+                <div class="user-meta">
+                    <div class="user-meta-name">@fullName</div>
+                    <div class="user-meta-role">Chủ thú cưng</div>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-label">Tổng quan</div>
+                <a href="@Url.Action("Dashboard","Customer")" class="nav-item active">
+                    <span class="nav-icon">📊</span> Bảng điều khiển
+                </a>
+
+                <div class="nav-label">Thú cưng</div>
+                <a href="@Url.Action("PetList","Customer")" class="nav-item">
+                    <span class="nav-icon">🐶</span> Danh sách thú cưng
+                </a>
+                <a href="@Url.Action("PetCreate","Customer")" class="nav-item">
+                    <span class="nav-icon">➕</span> Thêm thú cưng
+                </a>
+
+                <div class="nav-label">Hệ thống</div>
+                <a href="@Url.Action("Index","Home")" class="nav-item">
+                    <span class="nav-icon">🏠</span> Trang chủ
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                @using (Html.BeginForm("Logout", "Account", FormMethod.Post,
+                            new { @class = "logout-form" }))
+                {
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="logout-btn">
+                        <span class="nav-icon">⏻</span> Đăng xuất
+                    </button>
+                }
+            </div>
+        </aside>
+
+        @* ══════════════════════════════════════════
+               MAIN
+            ══════════════════════════════════════════ *@
+        <div class="dash-main">
+
+            <header class="dash-topbar">
+                <button class="topbar-toggle" onclick="openSidebar()">☰</button>
+                <span class="topbar-breadcrumb">
+                    PetCare / <span>Bảng điều khiển</span>
+                </span>
+                <div class="topbar-space"></div>
+                <span class="topbar-date">@today.ToString("dd/MM/yyyy")</span>
+            </header>
+
+            <div class="dash-body">
+
+                @* ── Page header ──────────────────────────── *@
+                <div class="page-header">
+                    <h1>Xin chào, @fullName 👋</h1>
+                    <p>Đây là tổng quan sức khỏe thú cưng của bạn hôm nay.</p>
+                </div>
+
+                @* ── STAT CARDS ──────────────────────────── *@
+                <div class="stat-grid">
+
+                    <div class="stat-card accent">
+                        <div class="stat-card-icon">🐾</div>
+                        <div class="stat-number">@totalPets</div>
+                        <div class="stat-label">Thú cưng đang nuôi</div>
+                        <div class="stat-sub">
+                            <a href="@Url.Action("PetCreate","Customer")"
+                               style="color:var(--accent);text-decoration:none;">
+                                + Thêm thú cưng mới
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="stat-card warning">
+                        <div class="stat-card-icon">💉</div>
+                        <div class="stat-number">@pendingCount</div>
+                        <div class="stat-label">Lịch tiêm sắp tới</div>
+                        <div class="stat-sub">Trong 30 ngày tới</div>
+                    </div>
+
+                    <div class="stat-card danger">
+                        <div class="stat-card-icon">⚠️</div>
+                        <div class="stat-number">@overdueCount</div>
+                        <div class="stat-label">Lịch tiêm quá hạn</div>
+                        <div class="stat-sub">
+                            @if (overdueCount > 0)
+                            {
+                                <span style="color:var(--danger);">Cần xử lý ngay!</span>
+                            }
+                            else
+                            {
+                                <span style="color:var(--accent);">✓ Tất cả đúng hạn</span>
+                            }
+                        </div>
+                    </div>
+
+                </div>
+
+                @* ── DANH SÁCH THÚ CƯNG ─────────────────── *@
+                <div class="section-header">
+                    <div class="section-title">
+                        <span class="dot"></span> Thú cưng của tôi
+                    </div>
+                    <a href="@Url.Action("PetList","Customer")" class="section-link">
+                        Xem tất cả →
+                    </a>
+                </div>
+
+                <div class="pet-card-row">
+                    @if (pets != null && pets.Any())
+                    {
+                        foreach (var pet in pets.Take(6))
+                        {
+                            <a href="@Url.Action("PetDetail","Customer", new { id = pet.PetID })"
+                               class="pet-mini-card">
+                                <div class="pet-mini-ava">@PetEmoji(pet.Species)</div>
+                                <div class="pet-mini-name">@pet.PetName</div>
+                                <div class="pet-mini-breed">
+                                    @(!string.IsNullOrEmpty(pet.Breed) ? pet.Breed : pet.Species)
+                                </div>
+                            </a>
+                        }
+                    }
+                    <a href="@Url.Action("PetCreate","Customer")" class="pet-add-card">
+                        <span class="pet-add-icon">➕</span>
+                        <span>Thêm thú cưng</span>
+                    </a>
+                </div>
+
+                @* ── LỊCH QUÁ HẠN (chỉ hiện nếu có) ──── *@
+                @if (overdueCount > 0 && overdue != null && overdue.Any())
+                {
+                    <div class="section-header">
+                        <div class="section-title">
+                            <span class="dot danger"></span> Lịch tiêm quá hạn
+                        </div>
+                    </div>
+
+                    <div class="dash-table-wrap"
+                         style="margin-bottom:24px;border-color:rgba(239,68,68,.25);">
+                        <table class="dash-table">
+                            <thead>
+                                <tr>
+                                    <th>Thú cưng</th>
+                                    <th>Vaccine</th>
+                                    <th>Ngày dự kiến</th>
+                                    <th>Quá hạn (ngày)</th>
+                                    <th>Trạng thái</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var r in overdue)
+                                {
+                                    int daysLate = (today - r.ScheduledDate).Days;
+                                    <tr>
+                                        <td data-label="Thú cưng" class="td-main">
+                                            <div class="pet-cell">
+                                                <div class="pet-ava">
+                                                    @PetEmoji(r.PETS != null ? r.PETS.Species : "")
+                                                </div>
+                                                @(r.PETS != null ? r.PETS.PetName : "—")
+                                            </div>
+                                        </td>
+                                        <td data-label="Vaccine">
+                                            @(r.VACCINES != null ? r.VACCINES.VaccineName : "—")
+                                        </td>
+                                        <td data-label="Ngày dự kiến">
+                                            @r.ScheduledDate.ToString("dd/MM/yyyy")
+                                        </td>
+                                        <td data-label="Quá hạn">
+                                            <span class="days-chip soon">@daysLate ngày</span>
+                                        </td>
+                                        <td data-label="Trạng thái">
+                                            <span class="badge badge-overdue">⚠ Quá hạn</span>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+
+                @* ── LỊCH TIÊM SẮP TỚI ─────────────────── *@
+                <div class="section-header">
+                    <div class="section-title">
+                        <span class="dot"></span> Lịch tiêm trong 30 ngày tới
+                    </div>
+                </div>
+
+                <div class="dash-table-wrap">
+                    @if (upcoming != null && upcoming.Any())
+                    {
+                        <table class="dash-table">
+                            <thead>
+                                <tr>
+                                    <th>Thú cưng</th>
+                                    <th>Vaccine</th>
+                                    <th>Phòng bệnh</th>
+                                    <th>Ngày tiêm</th>
+                                    <th>Còn lại</th>
+                                    <th>Trạng thái</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var r in upcoming)
+                                {
+                                    int daysLeft = (r.ScheduledDate - today).Days;
+                                    <tr>
+                                        <td data-label="Thú cưng" class="td-main">
+                                            <div class="pet-cell">
+                                                <div class="pet-ava">
+                                                    @PetEmoji(r.PETS != null ? r.PETS.Species : "")
+                                                </div>
+                                                @(r.PETS != null ? r.PETS.PetName : "—")
+                                            </div>
+                                        </td>
+                                        <td data-label="Vaccine">
+                                            @(r.VACCINES != null ? r.VACCINES.VaccineName : "—")
+                                        </td>
+                                        <td data-label="Phòng bệnh">
+                                            @(r.VACCINES != null ? r.VACCINES.DiseaseTarget : "—")
+                                        </td>
+                                        <td data-label="Ngày tiêm">
+                                            @r.ScheduledDate.ToString("dd/MM/yyyy")
+                                        </td>
+                                        <td data-label="Còn lại">
+                                            @if (daysLeft <= 7)
+                                            {
+                                                <span class="days-chip soon">@daysLeft ngày</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="days-chip later">@daysLeft ngày</span>
+                                            }
+                                        </td>
+                                        <td data-label="Trạng thái">
+                                            <span class="badge badge-pending">💉 Sắp tới</span>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    }
+                    else
+                    {
+                        <div class="empty-state">
+                            <div class="empty-icon">🎉</div>
+                            <strong>Không có lịch tiêm nào trong 30 ngày tới</strong>
+                            <p>Thú cưng của bạn đang được chăm sóc tốt!</p>
+                        </div>
+                    }
+                </div>
+
+            </div>@* end dash-body *@
+        </div>@* end dash-main *@
+
+    </div>@* end dash-layout *@
+
+    <script>
+    // @ts-nocheck
+    function openSidebar() {
+        document.getElementById('sidebar').classList.add('open');
+        document.getElementById('overlay').classList.add('open');
+    }
+    function closeSidebar() {
+        document.getElementById('sidebar').classList.remove('open');
+        document.getElementById('overlay').classList.remove('open');
+    }
+    </script>
+</body>
+</html>

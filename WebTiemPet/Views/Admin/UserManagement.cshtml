@@ -1,0 +1,71 @@
+﻿@model IEnumerable<WebTiemPet.Controllers.UserViewModel>
+@{
+    ViewBag.Title = "Quản lý người dùng";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold text-dark m-0">Quản lý người dùng</h2>
+        <p class="text-muted m-0">Phân quyền, kiểm soát trạng thái hoạt động bác sĩ và khách hàng.</p>
+    </div>
+    <button class="btn btn-dark btn-sm fw-semibold px-3 py-2">➕ Thêm tài khoản nội bộ</button>
+</div>
+
+<div class="custom-table-card">
+    <div class="table-responsive">
+        <table class="table custom-table m-0 align-middle">
+            <thead>
+                <tr>
+                    <th>Mã số</th>
+                    <th>Họ và tên</th>
+                    <th>Thông tin liên hệ</th>
+                    <th>Vai trò (Role)</th>
+                    <th>Trạng thái</th>
+                    <th class="text-end">Hành động</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var user in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold text-secondary">#@user.Id</td>
+                        <td><div class="fw-bold text-dark">@user.FullName</div></td>
+                        <td>
+                            <div class="small text-dark">📧 @user.Email</div>
+                            <div class="small text-muted">📞 @user.PhoneNumber</div>
+                        </td>
+                        <td>
+                            <span class="badge text-dark py-2 px-3 @(user.Role == "Doctor" ? "bg-info-subtle text-info-dark" : "bg-light")">
+                                @(user.Role == "Doctor" ? "🩺 Bác sĩ" : "👤 Khách hàng")
+                            </span>
+                        </td>
+                        <td>
+                            @if (user.IsActive)
+                            {
+                                <span class="badge-ui success">Đang hoạt động</span>
+                            }
+                            else
+                            {
+                                <span class="badge-ui danger">Bị khóa</span>
+                            }
+                        </td>
+                        <td class="text-end">
+                            <button class="btn btn-sm @(user.IsActive ? "btn-outline-danger" : "btn-outline-success")" style="border-radius: 6px;" onclick="toggleStatus('@user.Id')">
+                                @(user.IsActive ? "🔒 Khóa" : "🔓 Mở")
+                            </button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function toggleStatus(userId) {
+            alert("Đã cập nhật trạng thái hoạt động cho tài khoản: " + userId);
+        }
+    </script>
+}

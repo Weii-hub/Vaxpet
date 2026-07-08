@@ -1,0 +1,117 @@
+﻿@model WebTiemPet.Models.PETS
+@{
+    ViewBag.Title = "Chi tiết hồ sơ thú cưng";
+    Layout = null;
+}
+
+<link rel="stylesheet" href="~/css/pet-style.css" />
+
+<div class="pet-body-bg" style="padding: 24px; min-height: 100vh;">
+
+    <a href="@Url.Action("PetList", "Customer")" style="color: #94a3b8; text-decoration: none; font-size: 13px; display: inline-block; margin-bottom: 16px;">
+        ← Quay lại danh sách
+    </a>
+
+    <div class="pet-card" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 16px;">
+        <div>
+            <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 6px;">
+                <h1 style="font-size: 24px; font-weight: 700; color: #fff; margin: 0;">@Model.PetName</h1>
+                <span class="pet-badge badge-emerald">@Model.Species</span>
+            </div>
+            <p style="font-size: 14px; color: #94a3b8; margin: 0;">
+                Giống: <span style="color: #f1f5f9;">@Model.Breed</span> |
+                Ngày sinh: <span style="color: #f1f5f9;">@Model.DateOfBirth.ToString("dd/MM/yyyy")</span>
+            </p>
+        </div>
+
+        <a href="@Url.Action("Create", "Schedule", new { id = Model.PetID })" class="btn-pet-accent" style="text-decoration: none; display: flex; align-items: center; gap: 8px;">
+            🗓️ Đặt lịch hẹn tiêm phòng
+        </a>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px;">
+
+        <div class="pet-card">
+            <h3 style="font-size: 16px; font-weight: 700; color: #fff; margin-top: 0; margin-bottom: 16px; display: flex; align-items: center; gap: 8px;">
+                <span style="width: 8px; height: 8px; background-color: #f59e0b; border-radius: 50%;"></span> Lịch nhắc hẹn tiêm sắp tới
+            </h3>
+
+            @if (Model.REMINDERS_SCHEDULE == null || !Model.REMINDERS_SCHEDULE.Any())
+            {
+                <div style="text-align: center; padding: 40px 16px; border: 1px dashed #334155; border-radius: 8px; color: #64748b; font-size: 14px;">
+                    Chưa có lịch hẹn tiêm nào được thiết lập.
+                </div>
+            }
+            else
+            {
+                <div style="display: flex; flex-direction: column; gap: 12px;">
+                    @foreach (WebTiemPet.Models.REMINDERS_SCHEDULE r in Model.REMINDERS_SCHEDULE)
+                    {
+                        <div style="background-color: #0B0F19; padding: 14px; border-radius: 8px; border: 1px solid #1e293b; display: flex; justify-content: space-between; align-items: center; gap: 12px;">
+                            <div>
+                                <p style="font-size: 14px; font-weight: 500; color: #f1f5f9; margin: 0 0 4px 0;">
+                                    @(r.VACCINES != null ? r.VACCINES.VaccineName : "Vắc-xin phòng bệnh")
+                                </p>
+                                <p style="font-size: 12px; color: #64748b; margin: 0;">
+                                    Ngày hẹn tiêm: <span style="color: #f59e0b;">@r.ScheduledDate.ToString("dd/MM/yyyy")</span>
+                                </p>
+                            </div>
+
+                            <div style="display: flex; align-items: center; gap: 12px;">
+                                <span class="pet-badge badge-amber" style="font-family: monospace; white-space: nowrap;">
+                                    @r.Status
+                                </span>
+
+                                @if (r.Status != null && r.Status.Trim().ToUpper() == "PENDING")
+                                {
+                                    using (Html.BeginForm("DeleteSchedule", "Schedule", new { id = r.ReminderID }, FormMethod.Post, new { style = "margin:0;", onsubmit = "return confirm('Bạn có chắc chắn muốn hủy lịch hẹn tiêm này không?');" }))
+                                    {
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" style="background-color: #ef4444; color: #fff; border: none; padding: 6px 12px; font-size: 12px; font-weight: 600; border-radius: 6px; cursor: pointer; transition: background-color 0.2s; white-space: nowrap;">
+                                            Hủy lịch
+                                        </button>
+                                    }
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+
+        <div class="pet-card">
+            <h3 style="font-size: 16px; font-weight: 700; color: #fff; margin-top: 0; margin-bottom: 16px; display: flex; align-items: center; gap: 8px;">
+                <span style="width: 8px; height: 8px; background-color: #10b981; border-radius: 50%;"></span> Nhật ký đã tiêm phòng
+            </h3>
+
+            @if (Model.VACCINATION_LOGS == null || !Model.VACCINATION_LOGS.Any())
+            {
+                <div style="text-align: center; padding: 40px 16px; border: 1px dashed #334155; border-radius: 8px; color: #64748b; font-size: 14px;">
+                    Chưa có dữ liệu tiêm chủng trong quá khứ.
+                </div>
+            }
+            else
+            {
+                <div style="display: flex; flex-direction: column; gap: 12px;">
+                    @foreach (WebTiemPet.Models.VACCINATION_LOGS log in Model.VACCINATION_LOGS)
+                    {
+                        <div style="background-color: #0B0F19; padding: 14px; border-radius: 8px; border: 1px solid #1e293b; display: flex; justify-content: space-between; align-items: center; gap: 12px;">
+                            <div>
+                                <p style="font-size: 14px; font-weight: 500; color: #f1f5f9; margin: 0 0 4px 0;">
+                                    @(log.VACCINES != null ? log.VACCINES.VaccineName : "Vắc-xin")
+                                </p>
+                                <p style="font-size: 12px; color: #64748b; margin: 0;">
+                                    Ngày tiêm: @log.InjectionDate.ToString("dd/MM/yyyy")
+                                </p>
+                            </div>
+                            <span class="pet-badge badge-emerald" style="font-family: monospace; white-space: nowrap;">
+                                Đã tiêm
+                            </span>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+
+    </div>
+</div>

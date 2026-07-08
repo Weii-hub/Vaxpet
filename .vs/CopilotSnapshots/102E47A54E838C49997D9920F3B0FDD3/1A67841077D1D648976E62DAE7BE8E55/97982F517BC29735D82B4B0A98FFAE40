@@ -1,0 +1,159 @@
+﻿using System;
+using System.Linq;
+using System.Security.Cryptography;
+using System.Text;
+using System.Web.Mvc;
+using WebTiemPet.Models;
+
+namespace WebTiemPet.Controllers
+{
+    public class AccountController : Controller
+    {
+        private readonly PetVaccinationDBEntities db = new PetVaccinationDBEntities();
+        // GET: /Account/Login
+        [HttpGet]
+        public ActionResult Login(string returnUrl)
+        {
+            if (Session["UserID"] != null)
+                return RedirectByRole(Session["RoleName"]?.ToString());
+
+            ViewBag.ReturnUrl = returnUrl;
+            // Render the existing Login view located under Views/Home/Login.cshtml
+            return View("~/Views/Home/Login.cshtml", new LoginViewModel());
+        }
+
+        // POST: /Account/Login
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult Login(LoginViewModel model, string returnUrl)
+        {
+            if (!ModelState.IsValid)
+                // Render the shared Home/Login view so the view is found
+                return View("~/Views/Home/Login.cshtml", model);
+
+            string hashed = HashPassword(model.Password);
+
+            var user = db.USERS
+                         .Include("ROLES")
+                         .FirstOrDefault(u => u.Email == model.Email
+                                           && u.PasswordHash == hashed);
+
+            if (user == null)
+            {
+                ModelState.AddModelError("", "Email hoặc mật khẩu không chính xác.");
+                return View(model);
+            }
+
+            if (user.Status != null && user.Status.ToLower() == "inactive")
+            {
+                ModelState.AddModelError("", "Tài khoản đã bị vô hiệu hoá. Liên hệ quản trị viên.");
+                return View(model);
+            }
+
+            string roleName = user.ROLES?.RoleName ?? "Pet_Owner";
+            Session["UserID"] = user.UserID;
+            Session["FullName"] = user.FullName;
+            Session["Email"] = user.Email;
+            Session["RoleID"] = user.RoleID;
+            Session["RoleName"] = roleName;
+            Session["PhoneNumber"] = user.PhoneNumber;
+
+            if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
+                return Redirect(returnUrl);
+
+            return RedirectByRole(roleName);
+        }
+
+        // GET: /Account/Register
+        [HttpGet]
+        public ActionResult Register()
+        {
+            if (Session["UserID"] != null)
+                return RedirectByRole(Session["RoleName"]?.ToString());
+
+            return View(new RegisterViewModel());
+        }
+
+        // POST: /Account/Register
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult Register(RegisterViewModel model)
+        {
+            if (!ModelState.IsValid)
+                return View(model);
+
+            if (db.USERS.Any(u => u.Email == model.Email.Trim().ToLower()))
+            {
+                ModelState.AddModelError("Email", "Email này đã được sử dụng.");
+                return View(model);
+            }
+
+            if (model.Password != model.ConfirmPassword)
+            {
+                ModelState.AddModelError("ConfirmPassword", "Mật khẩu xác nhận không khớp.");
+                return View(model);
+            }
+
+            var petOwnerRole = db.ROLES.FirstOrDefault(r => r.RoleName == "Pet_Owner");
+            if (petOwnerRole == null)
+            {
+                ModelState.AddModelError("", "Lỗi hệ thống: không tìm thấy vai trò mặc định.");
+                return View(model);
+            }
+
+            var newUser = new USERS
+            {
+                FullName = model.FullName.Trim(),
+                Email = model.Email.Trim().ToLower(),
+                PhoneNumber = model.PhoneNumber?.Trim(),
+                PasswordHash = HashPassword(model.Password),
+                RoleID = petOwnerRole.RoleID,
+                CreatedAt = DateTime.Now,
+                Status = "active"
+            };
+
+            db.USERS.Add(newUser);
+            db.SaveChanges();
+
+            TempData["RegisterSuccess"] = "Đăng ký thành công! Hãy đăng nhập để tiếp tục.";
+            // Redirect to the Home controller's Login action which has the Login view
+            return RedirectToAction("Login", "Home");
+        }
+
+        // POST: /Account/Logout
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult Logout()
+        {
+            Session.Clear();
+            Session.Abandon();
+            // After logout, go to Home/Login
+            return RedirectToAction("Login", "Home");
+        }
+
+        private ActionResult RedirectByRole(string roleName)
+        {
+            switch (roleName)
+            {
+                case "Admin": return RedirectToAction("OverviewReport", "Admin");
+                case "Veterinarian": return RedirectToAction("ScheduleList", "Vet");
+                default: return RedirectToAction("Dashboard", "Customer");
+            }
+        }
+
+        public static string HashPassword(string password)
+        {
+            using (var sha = SHA256.Create())
+            {
+                var bytes = sha.ComputeHash(Encoding.UTF8.GetBytes(password));
+                return Convert.ToBase64String(bytes);
+            }
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing) db.Dispose();
+            base.Dispose(disposing);
+        }
+    }
+}

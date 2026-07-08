@@ -1,0 +1,210 @@
+﻿@model WebTiemPet.Models.RegisterViewModel
+@{
+    Layout = null;
+    ViewBag.Title = "Đăng ký";
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Đăng ký — PetCare</title>
+    <link rel="stylesheet" href="~/css/auth.css" />
+</head>
+<body class="auth-body">
+
+    <div class="auth-panel-left">
+        <span class="paw-float">🐾</span>
+        <span class="paw-float">🐾</span>
+        <span class="paw-float">🐾</span>
+
+        <a href="/" class="auth-brand">
+            <div class="auth-brand-icon">🐾</div>
+            <span class="auth-brand-name">PetCare</span>
+        </a>
+
+        <div class="auth-panel-copy">
+            <h2>Bắt đầu hành trình chăm sóc thú cưng đúng cách</h2>
+            <p>Tạo tài khoản miễn phí để theo dõi lịch sử tiêm chủng, nhận nhắc nhở tự động và kết nối với bác sĩ thú y.</p>
+        </div>
+
+        <ul class="auth-features">
+            <li><span class="feature-dot"></span> Miễn phí hoàn toàn cho chủ pet</li>
+            <li><span class="feature-dot"></span> Quản lý nhiều thú cưng cùng lúc</li>
+            <li><span class="feature-dot"></span> Nhắc lịch trước 7 ngày qua hệ thống</li>
+            <li><span class="feature-dot"></span> Lưu trữ hồ sơ sức khỏe vĩnh viễn</li>
+        </ul>
+    </div>
+
+    <div class="auth-panel-right">
+        <div class="auth-form-box">
+
+            <h1 class="auth-form-title">Tạo tài khoản</h1>
+            <p class="auth-form-subtitle">Điền thông tin bên dưới để bắt đầu — chỉ mất 1 phút.</p>
+
+            @if (!ViewData.ModelState.IsValid && ViewData.ModelState.ContainsKey(""))
+            {
+                foreach (var err in ViewData.ModelState[""].Errors)
+                {
+                    <div class="alert-auth error">⚠️ @err.ErrorMessage</div>
+                }
+            }
+
+            @using (Html.BeginForm("Register", "Account",
+                        FormMethod.Post, new { novalidate = "novalidate" }))
+            {
+                @Html.AntiForgeryToken()
+
+                <div class="form-group">
+                    <label for="FullName">Họ và tên <span class="req">*</span></label>
+                    @Html.TextBoxFor(m => m.FullName, new
+                    {
+                        @class = "form-control-auth" + (ViewData.ModelState["FullName"]?.Errors.Count > 0 ? " is-invalid" : ""),
+                        id = "FullName",
+                        placeholder = "Nguyễn Văn A",
+                        autocomplete = "name"
+                    })
+                    @if (ViewData.ModelState["FullName"]?.Errors.Count > 0)
+                    {
+                        <span class="field-error">⚠ @ViewData.ModelState["FullName"].Errors[0].ErrorMessage</span>
+                    }
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="Email">Email <span class="req">*</span></label>
+                        @Html.TextBoxFor(m => m.Email, new
+                        {
+                            @class = "form-control-auth" + (ViewData.ModelState["Email"]?.Errors.Count > 0 ? " is-invalid" : ""),
+                            id = "Email",
+                            placeholder = "email@example.com",
+                            type = "email",
+                            autocomplete = "email"
+                        })
+                        @if (ViewData.ModelState["Email"]?.Errors.Count > 0)
+                        {
+                            <span class="field-error">⚠ @ViewData.ModelState["Email"].Errors[0].ErrorMessage</span>
+                        }
+                    </div>
+
+                    <div class="form-group">
+                        <label for="PhoneNumber">Số điện thoại</label>
+                        @Html.TextBoxFor(m => m.PhoneNumber, new
+                        {
+                            @class = "form-control-auth" + (ViewData.ModelState["PhoneNumber"]?.Errors.Count > 0 ? " is-invalid" : ""),
+                            id = "PhoneNumber",
+                            placeholder = "0901 234 567",
+                            type = "tel",
+                            autocomplete = "tel"
+                        })
+                        @if (ViewData.ModelState["PhoneNumber"]?.Errors.Count > 0)
+                        {
+                            <span class="field-error">⚠ @ViewData.ModelState["PhoneNumber"].Errors[0].ErrorMessage</span>
+                        }
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="Password">Mật khẩu <span class="req">*</span></label>
+                    <div class="password-wrapper">
+                        @Html.PasswordFor(m => m.Password, new
+                        {
+                            @class = "form-control-auth" + (ViewData.ModelState["Password"]?.Errors.Count > 0 ? " is-invalid" : ""),
+                            id = "Password",
+                            placeholder = "Tối thiểu 6 ký tự",
+                            autocomplete = "new-password"
+                        })
+                        <button type="button" class="toggle-password"
+                                onclick="togglePwd('Password',this)"
+                                aria-label="Hiện/ẩn mật khẩu">
+                            👁
+                        </button>
+                    </div>
+                    @if (ViewData.ModelState["Password"]?.Errors.Count > 0)
+                    {
+                        <span class="field-error">⚠ @ViewData.ModelState["Password"].Errors[0].ErrorMessage</span>
+                    }
+                    <div id="strengthBar" style="height:3px;border-radius:2px;margin-top:6px;background:rgba(255,255,255,0.08);overflow:hidden;">
+                        <div id="strengthFill" style="height:100%;width:0;transition:width .3s,background .3s;border-radius:2px;"></div>
+                    </div>
+                    <span id="strengthText" style="font-size:11px;color:#6B7E95;margin-top:3px;display:block;min-height:16px;"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="ConfirmPassword">Xác nhận mật khẩu <span class="req">*</span></label>
+                    <div class="password-wrapper">
+                        @Html.PasswordFor(m => m.ConfirmPassword, new
+                        {
+                            @class = "form-control-auth" + (ViewData.ModelState["ConfirmPassword"]?.Errors.Count > 0 ? " is-invalid" : ""),
+                            id = "ConfirmPassword",
+                            placeholder = "Nhập lại mật khẩu",
+                            autocomplete = "new-password"
+                        })
+                        <button type="button" class="toggle-password"
+                                onclick="togglePwd('ConfirmPassword',this)"
+                                aria-label="Hiện/ẩn mật khẩu">
+                            👁
+                        </button>
+                    </div>
+                    @if (ViewData.ModelState["ConfirmPassword"]?.Errors.Count > 0)
+                    {
+                        <span class="field-error">⚠ @ViewData.ModelState["ConfirmPassword"].Errors[0].ErrorMessage</span>
+                    }
+                </div>
+
+                <button type="submit" class="btn-auth" style="margin-top:8px;">Tạo tài khoản</button>
+            }
+
+            <div class="auth-divider">đã có tài khoản?</div>
+            <div class="auth-switch">
+                <a href="@Url.Action("Login","Account")">← Quay lại đăng nhập</a>
+            </div>
+            <p class="terms-note">
+                Bằng cách tạo tài khoản, bạn đồng ý với
+                <a href="#">Điều khoản dịch vụ</a> và
+                <a href="#">Chính sách bảo mật</a> của PetCare.
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // @@ts-nocheck
+        function togglePwd(id, btn) {
+            var inp = /** @@type {HTMLInputElement} */ (document.getElementById(id));
+            if (!inp) return;
+            inp.type = inp.type === 'password' ? 'text' : 'password';
+            btn.textContent = inp.type === 'password' ? '👁' : '🙈';
+        }
+
+        var pwdEl = /** @@type {HTMLInputElement} */ (document.getElementById('Password'));
+        if (pwdEl) {
+            const _pwd = pwdEl; // capture non-null reference for closure
+            _pwd.addEventListener('input', function () {
+                var v = _pwd.value, score = 0;
+                if (v.length >= 6)           score++;
+                if (v.length >= 10)          score++;
+                if (/[A-Z]/.test(v))         score++;
+                if (/[0-9]/.test(v))         score++;
+                if (/[^A-Za-z0-9]/.test(v))  score++;
+
+                var levels = [
+                    { w:'0%',   c:'transparent', t:'' },
+                    { w:'25%',  c:'#EF4444',     t:'Quá yếu' },
+                    { w:'50%',  c:'#F97316',     t:'Yếu' },
+                    { w:'75%',  c:'#EAB308',     t:'Trung bình' },
+                    { w:'90%',  c:'#00C896',     t:'Mạnh' },
+                    { w:'100%', c:'#00C896',     t:'✓ Rất mạnh' }
+                ];
+                var lv   = levels[Math.min(score, 5)];
+                var fill = /** @@type {HTMLElement} */ (document.getElementById('strengthFill'));
+                var txt  = /** @@type {HTMLElement} */ (document.getElementById('strengthText'));
+                if (!fill || !txt) return;
+                fill.style.width      = lv.w;
+                fill.style.background = lv.c;
+                txt.textContent       = lv.t;
+                txt.style.color       = lv.c;
+            });
+        }
+    </script>
+</body>
+</html>

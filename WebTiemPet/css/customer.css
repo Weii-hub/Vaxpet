@@ -1,0 +1,140 @@
+﻿/* Hệ thống màu sắc chủ đạo & Biến cố định (Consistency Lock) */
+:root {
+    --admin-primary: #0F172A; /* Slate siêu tối cho Sidebar */
+    --admin-accent: #00C896; /* Xanh mint/teal nhấn thương hiệu y tế */
+    --admin-bg: #F8FAFC; /* Nền sáng dịu mát mắt */
+    --admin-card-shadow: 0 4px 12px rgba(15, 23, 42, 0.03);
+    --radius-standard: 12px;
+}
+
+body {
+    background-color: var(--admin-bg);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: #334155;
+}
+
+/* Cấu trúc Layout Admin */
+.admin-wrapper {
+    display: flex;
+    min-height: 100vh;
+}
+
+.admin-sidebar {
+    width: 260px;
+    background-color: var(--admin-primary);
+    color: #F1F5F9;
+    padding: 1.5rem 1rem;
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    height: 100vh;
+    z-index: 100;
+}
+
+.admin-content {
+    margin-left: 260px;
+    flex-grow: 1;
+    padding: 2rem;
+}
+
+/* Sidebar Menu Components */
+.brand-section {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding-bottom: 2rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    margin-bottom: 1.5rem;
+}
+
+.sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: #94A3B8;
+    text-decoration: none;
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius-standard);
+    transition: all 0.2s ease;
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+}
+
+    .sidebar-link:hover, .sidebar-link.active {
+        background-color: rgba(255, 255, 255, 0.05);
+        color: var(--admin-accent);
+    }
+
+/* Thiết kế Thẻ thống kê (Overview Cards) */
+.metric-card {
+    background: #ffffff;
+    border: 1px solid #E2E8F0;
+    border-radius: var(--radius-standard);
+    padding: 1.5rem;
+    box-shadow: var(--admin-card-shadow);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.metric-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    background-color: rgba(0, 208, 150, 0.1);
+    color: var(--admin-accent);
+}
+
+/* Bảng dữ liệu chuẩn hóa cao cấp */
+.custom-table-card {
+    background: #ffffff;
+    border: 1px solid #E2E8F0;
+    border-radius: var(--radius-standard);
+    box-shadow: var(--admin-card-shadow);
+    overflow: hidden;
+}
+
+.custom-table th {
+    background-color: #F8FAFC;
+    color: #64748B;
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid #E2E8F0;
+}
+
+.custom-table td {
+    padding: 1rem 1.5rem;
+    vertical-align: middle;
+    border-bottom: 1px solid #F1F5F9;
+}
+
+/* Trạng thái Huy hiệu (Badges) */
+.badge-ui {
+    padding: 0.35rem 0.75rem;
+    border-radius: 50px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    display: inline-block;
+}
+
+    .badge-ui.success {
+        background: #DCFCE7;
+        color: #15803D;
+    }
+
+    .badge-ui.warning {
+        background: #FEF9C3;
+        color: #A16207;
+    }
+
+    .badge-ui.danger {
+        background: #FEE2E2;
+        color: #B91C1C;
+    }

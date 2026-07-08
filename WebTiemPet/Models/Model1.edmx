@@ -1,0 +1,694 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="3.0" xmlns:edmx="http://schemas.microsoft.com/ado/2009/11/edmx">
+  <!-- EF Runtime content -->
+  <edmx:Runtime>
+    <!-- SSDL content -->
+    <edmx:StorageModels>
+    <Schema Namespace="PetVaccinationDBModel.Store" Provider="System.Data.SqlClient" ProviderManifestToken="2012" Alias="Self" xmlns:store="http://schemas.microsoft.com/ado/2007/12/edm/EntityStoreSchemaGenerator" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm/ssdl">
+        <EntityType Name="PETS">
+          <Key>
+            <PropertyRef Name="PetID" />
+          </Key>
+          <Property Name="PetID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="OwnerID" Type="int" Nullable="false" />
+          <Property Name="PetName" Type="nvarchar" MaxLength="100" Nullable="false" />
+          <Property Name="Species" Type="nvarchar" MaxLength="50" Nullable="false" />
+          <Property Name="Breed" Type="nvarchar" MaxLength="50" />
+          <Property Name="DateOfBirth" Type="date" Nullable="false" />
+          <Property Name="Gender" Type="nvarchar" MaxLength="10" />
+          <Property Name="MicrochipID" Type="varchar" MaxLength="50" />
+        </EntityType>
+        <EntityType Name="REMINDERS_SCHEDULE">
+          <Key>
+            <PropertyRef Name="ReminderID" />
+          </Key>
+          <Property Name="ReminderID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="PetID" Type="int" Nullable="false" />
+          <Property Name="VaccineID" Type="int" Nullable="false" />
+          <Property Name="ScheduledDate" Type="date" Nullable="false" />
+          <Property Name="Status" Type="varchar" MaxLength="20" />
+          <Property Name="LastNotifiedAt" Type="datetime" />
+        </EntityType>
+        <EntityType Name="ROLES">
+          <Key>
+            <PropertyRef Name="RoleID" />
+          </Key>
+          <Property Name="RoleID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="RoleName" Type="varchar" MaxLength="50" Nullable="false" />
+          <Property Name="Description" Type="nvarchar" MaxLength="255" />
+        </EntityType>
+        <EntityType Name="sysdiagrams">
+          <Key>
+            <PropertyRef Name="diagram_id" />
+          </Key>
+          <Property Name="name" Type="nvarchar" MaxLength="128" Nullable="false" />
+          <Property Name="principal_id" Type="int" Nullable="false" />
+          <Property Name="diagram_id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="version" Type="int" />
+          <Property Name="definition" Type="varbinary(max)" />
+        </EntityType>
+        <EntityType Name="USER_PROFILES">
+          <Key>
+            <PropertyRef Name="ID" />
+          </Key>
+          <Property Name="ID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="UserID" Type="int" Nullable="false" />
+          <Property Name="FullName" Type="nvarchar" MaxLength="100" />
+          <Property Name="AvatarUrl" Type="varchar(max)" />
+          <Property Name="Bio" Type="nvarchar" MaxLength="500" />
+          <Property Name="Address" Type="nvarchar(max)" />
+          <Property Name="PhoneNumber" Type="varchar" MaxLength="20" />
+          <Property Name="DateOfBirth" Type="date" />
+          <Property Name="Gender" Type="nvarchar" MaxLength="20" />
+          <Property Name="SocialLinks" Type="nvarchar(max)" />
+          <Property Name="UpdatedAt" Type="datetime" />
+        </EntityType>
+        <EntityType Name="USERS">
+          <Key>
+            <PropertyRef Name="UserID" />
+          </Key>
+          <Property Name="UserID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="RoleID" Type="int" Nullable="false" />
+          <Property Name="Email" Type="varchar" MaxLength="100" Nullable="false" />
+          <Property Name="PasswordHash" Type="varchar" MaxLength="255" Nullable="false" />
+          <Property Name="FullName" Type="nvarchar" MaxLength="100" Nullable="false" />
+          <Property Name="PhoneNumber" Type="varchar" MaxLength="15" Nullable="false" />
+          <Property Name="CreatedAt" Type="datetime" />
+          <Property Name="Status" Type="varchar" MaxLength="20" />
+        </EntityType>
+        <EntityType Name="VACCINATION_LOGS">
+          <Key>
+            <PropertyRef Name="LogID" />
+          </Key>
+          <Property Name="LogID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="PetID" Type="int" Nullable="false" />
+          <Property Name="VaccineID" Type="int" Nullable="false" />
+          <Property Name="VetID" Type="int" Nullable="false" />
+          <Property Name="InjectionDate" Type="date" Nullable="false" />
+          <Property Name="BatchNumber" Type="varchar" MaxLength="50" Nullable="false" />
+          <Property Name="ReactionNote" Type="nvarchar" MaxLength="255" />
+        </EntityType>
+        <EntityType Name="VACCINES">
+          <Key>
+            <PropertyRef Name="VaccineID" />
+          </Key>
+          <Property Name="VaccineID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="VaccineName" Type="varchar" MaxLength="100" Nullable="false" />
+          <Property Name="DiseaseTarget" Type="nvarchar" MaxLength="255" Nullable="false" />
+          <Property Name="Manufacturer" Type="nvarchar" MaxLength="100" />
+          <Property Name="RecommendedInterval" Type="int" Nullable="false" />
+          <Property Name="Status" Type="varchar" MaxLength="20" />
+        </EntityType>
+        <EntityType Name="VET_PROFILES">
+          <Key>
+            <PropertyRef Name="VetID" />
+          </Key>
+          <Property Name="VetID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="UserID" Type="int" Nullable="false" />
+          <Property Name="LicenseNumber" Type="varchar" MaxLength="50" Nullable="false" />
+          <Property Name="ClinicName" Type="nvarchar" MaxLength="150" Nullable="false" />
+          <Property Name="ClinicAddress" Type="nvarchar" MaxLength="255" />
+        </EntityType>
+        <Association Name="FK__USER_PROF__UserI__10566F31">
+          <End Role="USERS" Type="Self.USERS" Multiplicity="1">
+            <OnDelete Action="Cascade" />
+          </End>
+          <End Role="USER_PROFILES" Type="Self.USER_PROFILES" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="USERS">
+              <PropertyRef Name="UserID" />
+            </Principal>
+            <Dependent Role="USER_PROFILES">
+              <PropertyRef Name="UserID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_LOGS_PETS">
+          <End Role="PETS" Type="Self.PETS" Multiplicity="1" />
+          <End Role="VACCINATION_LOGS" Type="Self.VACCINATION_LOGS" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="PETS">
+              <PropertyRef Name="PetID" />
+            </Principal>
+            <Dependent Role="VACCINATION_LOGS">
+              <PropertyRef Name="PetID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_LOGS_VACCINES">
+          <End Role="VACCINES" Type="Self.VACCINES" Multiplicity="1" />
+          <End Role="VACCINATION_LOGS" Type="Self.VACCINATION_LOGS" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="VACCINES">
+              <PropertyRef Name="VaccineID" />
+            </Principal>
+            <Dependent Role="VACCINATION_LOGS">
+              <PropertyRef Name="VaccineID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_LOGS_VETS">
+          <End Role="VET_PROFILES" Type="Self.VET_PROFILES" Multiplicity="1" />
+          <End Role="VACCINATION_LOGS" Type="Self.VACCINATION_LOGS" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="VET_PROFILES">
+              <PropertyRef Name="VetID" />
+            </Principal>
+            <Dependent Role="VACCINATION_LOGS">
+              <PropertyRef Name="VetID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_PETS_USERS">
+          <End Role="USERS" Type="Self.USERS" Multiplicity="1" />
+          <End Role="PETS" Type="Self.PETS" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="USERS">
+              <PropertyRef Name="UserID" />
+            </Principal>
+            <Dependent Role="PETS">
+              <PropertyRef Name="OwnerID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_REMINDERS_PETS">
+          <End Role="PETS" Type="Self.PETS" Multiplicity="1" />
+          <End Role="REMINDERS_SCHEDULE" Type="Self.REMINDERS_SCHEDULE" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="PETS">
+              <PropertyRef Name="PetID" />
+            </Principal>
+            <Dependent Role="REMINDERS_SCHEDULE">
+              <PropertyRef Name="PetID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_REMINDERS_VACCINES">
+          <End Role="VACCINES" Type="Self.VACCINES" Multiplicity="1" />
+          <End Role="REMINDERS_SCHEDULE" Type="Self.REMINDERS_SCHEDULE" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="VACCINES">
+              <PropertyRef Name="VaccineID" />
+            </Principal>
+            <Dependent Role="REMINDERS_SCHEDULE">
+              <PropertyRef Name="VaccineID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_USERS_ROLES">
+          <End Role="ROLES" Type="Self.ROLES" Multiplicity="1" />
+          <End Role="USERS" Type="Self.USERS" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="ROLES">
+              <PropertyRef Name="RoleID" />
+            </Principal>
+            <Dependent Role="USERS">
+              <PropertyRef Name="RoleID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_VET_USERS">
+          <End Role="USERS" Type="Self.USERS" Multiplicity="1" />
+          <End Role="VET_PROFILES" Type="Self.VET_PROFILES" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="USERS">
+              <PropertyRef Name="UserID" />
+            </Principal>
+            <Dependent Role="VET_PROFILES">
+              <PropertyRef Name="UserID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <EntityContainer Name="PetVaccinationDBModelStoreContainer">
+          <EntitySet Name="PETS" EntityType="Self.PETS" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="REMINDERS_SCHEDULE" EntityType="Self.REMINDERS_SCHEDULE" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="ROLES" EntityType="Self.ROLES" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="sysdiagrams" EntityType="Self.sysdiagrams" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="USER_PROFILES" EntityType="Self.USER_PROFILES" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="USERS" EntityType="Self.USERS" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="VACCINATION_LOGS" EntityType="Self.VACCINATION_LOGS" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="VACCINES" EntityType="Self.VACCINES" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="VET_PROFILES" EntityType="Self.VET_PROFILES" Schema="dbo" store:Type="Tables" />
+          <AssociationSet Name="FK__USER_PROF__UserI__10566F31" Association="Self.FK__USER_PROF__UserI__10566F31">
+            <End Role="USERS" EntitySet="USERS" />
+            <End Role="USER_PROFILES" EntitySet="USER_PROFILES" />
+          </AssociationSet>
+          <AssociationSet Name="FK_LOGS_PETS" Association="Self.FK_LOGS_PETS">
+            <End Role="PETS" EntitySet="PETS" />
+            <End Role="VACCINATION_LOGS" EntitySet="VACCINATION_LOGS" />
+          </AssociationSet>
+          <AssociationSet Name="FK_LOGS_VACCINES" Association="Self.FK_LOGS_VACCINES">
+            <End Role="VACCINES" EntitySet="VACCINES" />
+            <End Role="VACCINATION_LOGS" EntitySet="VACCINATION_LOGS" />
+          </AssociationSet>
+          <AssociationSet Name="FK_LOGS_VETS" Association="Self.FK_LOGS_VETS">
+            <End Role="VET_PROFILES" EntitySet="VET_PROFILES" />
+            <End Role="VACCINATION_LOGS" EntitySet="VACCINATION_LOGS" />
+          </AssociationSet>
+          <AssociationSet Name="FK_PETS_USERS" Association="Self.FK_PETS_USERS">
+            <End Role="USERS" EntitySet="USERS" />
+            <End Role="PETS" EntitySet="PETS" />
+          </AssociationSet>
+          <AssociationSet Name="FK_REMINDERS_PETS" Association="Self.FK_REMINDERS_PETS">
+            <End Role="PETS" EntitySet="PETS" />
+            <End Role="REMINDERS_SCHEDULE" EntitySet="REMINDERS_SCHEDULE" />
+          </AssociationSet>
+          <AssociationSet Name="FK_REMINDERS_VACCINES" Association="Self.FK_REMINDERS_VACCINES">
+            <End Role="VACCINES" EntitySet="VACCINES" />
+            <End Role="REMINDERS_SCHEDULE" EntitySet="REMINDERS_SCHEDULE" />
+          </AssociationSet>
+          <AssociationSet Name="FK_USERS_ROLES" Association="Self.FK_USERS_ROLES">
+            <End Role="ROLES" EntitySet="ROLES" />
+            <End Role="USERS" EntitySet="USERS" />
+          </AssociationSet>
+          <AssociationSet Name="FK_VET_USERS" Association="Self.FK_VET_USERS">
+            <End Role="USERS" EntitySet="USERS" />
+            <End Role="VET_PROFILES" EntitySet="VET_PROFILES" />
+          </AssociationSet>
+        </EntityContainer>
+      </Schema></edmx:StorageModels>
+    <!-- CSDL content -->
+    <edmx:ConceptualModels>
+      <Schema Namespace="PetVaccinationDBModel" Alias="Self" annotation:UseStrongSpatialTypes="false" xmlns:annotation="http://schemas.microsoft.com/ado/2009/02/edm/annotation" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm">
+        <EntityType Name="PETS">
+          <Key>
+            <PropertyRef Name="PetID" />
+          </Key>
+          <Property Name="PetID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="OwnerID" Type="Int32" Nullable="false" />
+          <Property Name="PetName" Type="String" MaxLength="100" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="Species" Type="String" MaxLength="50" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="Breed" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="DateOfBirth" Type="DateTime" Nullable="false" Precision="0" />
+          <Property Name="Gender" Type="String" MaxLength="10" FixedLength="false" Unicode="true" />
+          <Property Name="MicrochipID" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
+          <NavigationProperty Name="VACCINATION_LOGS" Relationship="Self.FK_LOGS_PETS" FromRole="PETS" ToRole="VACCINATION_LOGS" />
+          <NavigationProperty Name="USERS" Relationship="Self.FK_PETS_USERS" FromRole="PETS" ToRole="USERS" />
+          <NavigationProperty Name="REMINDERS_SCHEDULE" Relationship="Self.FK_REMINDERS_PETS" FromRole="PETS" ToRole="REMINDERS_SCHEDULE" />
+        </EntityType>
+        <EntityType Name="REMINDERS_SCHEDULE">
+          <Key>
+            <PropertyRef Name="ReminderID" />
+          </Key>
+          <Property Name="ReminderID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="PetID" Type="Int32" Nullable="false" />
+          <Property Name="VaccineID" Type="Int32" Nullable="false" />
+          <Property Name="ScheduledDate" Type="DateTime" Nullable="false" Precision="0" />
+          <Property Name="Status" Type="String" MaxLength="20" FixedLength="false" Unicode="false" />
+          <Property Name="LastNotifiedAt" Type="DateTime" Precision="3" />
+          <NavigationProperty Name="PETS" Relationship="Self.FK_REMINDERS_PETS" FromRole="REMINDERS_SCHEDULE" ToRole="PETS" />
+          <NavigationProperty Name="VACCINES" Relationship="Self.FK_REMINDERS_VACCINES" FromRole="REMINDERS_SCHEDULE" ToRole="VACCINES" />
+        </EntityType>
+        <EntityType Name="ROLES">
+          <Key>
+            <PropertyRef Name="RoleID" />
+          </Key>
+          <Property Name="RoleID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="RoleName" Type="String" MaxLength="50" FixedLength="false" Unicode="false" Nullable="false" />
+          <Property Name="Description" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <NavigationProperty Name="USERS" Relationship="Self.FK_USERS_ROLES" FromRole="ROLES" ToRole="USERS" />
+        </EntityType>
+        <EntityType Name="sysdiagrams">
+          <Key>
+            <PropertyRef Name="diagram_id" />
+          </Key>
+          <Property Name="name" Type="String" MaxLength="128" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="principal_id" Type="Int32" Nullable="false" />
+          <Property Name="diagram_id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="version" Type="Int32" />
+          <Property Name="definition" Type="Binary" MaxLength="Max" FixedLength="false" />
+        </EntityType>
+        <EntityType Name="USERS">
+          <Key>
+            <PropertyRef Name="UserID" />
+          </Key>
+          <Property Name="UserID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="RoleID" Type="Int32" Nullable="false" />
+          <Property Name="Email" Type="String" MaxLength="100" FixedLength="false" Unicode="false" Nullable="false" />
+          <Property Name="PasswordHash" Type="String" MaxLength="255" FixedLength="false" Unicode="false" Nullable="false" />
+          <Property Name="FullName" Type="String" MaxLength="100" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="PhoneNumber" Type="String" MaxLength="15" FixedLength="false" Unicode="false" Nullable="false" />
+          <Property Name="CreatedAt" Type="DateTime" Precision="3" />
+          <Property Name="Status" Type="String" MaxLength="20" FixedLength="false" Unicode="false" />
+          <NavigationProperty Name="PETS" Relationship="Self.FK_PETS_USERS" FromRole="USERS" ToRole="PETS" />
+          <NavigationProperty Name="ROLES" Relationship="Self.FK_USERS_ROLES" FromRole="USERS" ToRole="ROLES" />
+          <NavigationProperty Name="VET_PROFILES" Relationship="Self.FK_VET_USERS" FromRole="USERS" ToRole="VET_PROFILES" />
+          <NavigationProperty Name="USER_PROFILES" Relationship="PetVaccinationDBModel.FK__USER_PROF__UserI__10566F31" FromRole="USERS" ToRole="USER_PROFILES" />
+        </EntityType>
+        <EntityType Name="VACCINATION_LOGS">
+          <Key>
+            <PropertyRef Name="LogID" />
+          </Key>
+          <Property Name="LogID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="PetID" Type="Int32" Nullable="false" />
+          <Property Name="VaccineID" Type="Int32" Nullable="false" />
+          <Property Name="VetID" Type="Int32" Nullable="false" />
+          <Property Name="InjectionDate" Type="DateTime" Nullable="false" Precision="0" />
+          <Property Name="BatchNumber" Type="String" MaxLength="50" FixedLength="false" Unicode="false" Nullable="false" />
+          <Property Name="ReactionNote" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <NavigationProperty Name="PETS" Relationship="Self.FK_LOGS_PETS" FromRole="VACCINATION_LOGS" ToRole="PETS" />
+          <NavigationProperty Name="VACCINES" Relationship="Self.FK_LOGS_VACCINES" FromRole="VACCINATION_LOGS" ToRole="VACCINES" />
+          <NavigationProperty Name="VET_PROFILES" Relationship="Self.FK_LOGS_VETS" FromRole="VACCINATION_LOGS" ToRole="VET_PROFILES" />
+        </EntityType>
+        <EntityType Name="VACCINES">
+          <Key>
+            <PropertyRef Name="VaccineID" />
+          </Key>
+          <Property Name="VaccineID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="VaccineName" Type="String" MaxLength="100" FixedLength="false" Unicode="false" Nullable="false" />
+          <Property Name="DiseaseTarget" Type="String" MaxLength="255" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="Manufacturer" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="RecommendedInterval" Type="Int32" Nullable="false" />
+          <Property Name="Status" Type="String" MaxLength="20" FixedLength="false" Unicode="false" />
+          <NavigationProperty Name="REMINDERS_SCHEDULE" Relationship="Self.FK_REMINDERS_VACCINES" FromRole="VACCINES" ToRole="REMINDERS_SCHEDULE" />
+          <NavigationProperty Name="VACCINATION_LOGS" Relationship="Self.FK_LOGS_VACCINES" FromRole="VACCINES" ToRole="VACCINATION_LOGS" />
+        </EntityType>
+        <EntityType Name="VET_PROFILES">
+          <Key>
+            <PropertyRef Name="VetID" />
+          </Key>
+          <Property Name="VetID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="UserID" Type="Int32" Nullable="false" />
+          <Property Name="LicenseNumber" Type="String" MaxLength="50" FixedLength="false" Unicode="false" Nullable="false" />
+          <Property Name="ClinicName" Type="String" MaxLength="150" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="ClinicAddress" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+          <NavigationProperty Name="USERS" Relationship="Self.FK_VET_USERS" FromRole="VET_PROFILES" ToRole="USERS" />
+          <NavigationProperty Name="VACCINATION_LOGS" Relationship="Self.FK_LOGS_VETS" FromRole="VET_PROFILES" ToRole="VACCINATION_LOGS" />
+        </EntityType>
+        <Association Name="FK_LOGS_PETS">
+          <End Role="PETS" Type="Self.PETS" Multiplicity="1" />
+          <End Role="VACCINATION_LOGS" Type="Self.VACCINATION_LOGS" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="PETS">
+              <PropertyRef Name="PetID" />
+            </Principal>
+            <Dependent Role="VACCINATION_LOGS">
+              <PropertyRef Name="PetID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_PETS_USERS">
+          <End Role="USERS" Type="Self.USERS" Multiplicity="1" />
+          <End Role="PETS" Type="Self.PETS" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="USERS">
+              <PropertyRef Name="UserID" />
+            </Principal>
+            <Dependent Role="PETS">
+              <PropertyRef Name="OwnerID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_REMINDERS_PETS">
+          <End Role="PETS" Type="Self.PETS" Multiplicity="1" />
+          <End Role="REMINDERS_SCHEDULE" Type="Self.REMINDERS_SCHEDULE" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="PETS">
+              <PropertyRef Name="PetID" />
+            </Principal>
+            <Dependent Role="REMINDERS_SCHEDULE">
+              <PropertyRef Name="PetID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_REMINDERS_VACCINES">
+          <End Role="VACCINES" Type="Self.VACCINES" Multiplicity="1" />
+          <End Role="REMINDERS_SCHEDULE" Type="Self.REMINDERS_SCHEDULE" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="VACCINES">
+              <PropertyRef Name="VaccineID" />
+            </Principal>
+            <Dependent Role="REMINDERS_SCHEDULE">
+              <PropertyRef Name="VaccineID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_USERS_ROLES">
+          <End Role="ROLES" Type="Self.ROLES" Multiplicity="1" />
+          <End Role="USERS" Type="Self.USERS" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="ROLES">
+              <PropertyRef Name="RoleID" />
+            </Principal>
+            <Dependent Role="USERS">
+              <PropertyRef Name="RoleID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_VET_USERS">
+          <End Role="USERS" Type="Self.USERS" Multiplicity="1" />
+          <End Role="VET_PROFILES" Type="Self.VET_PROFILES" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="USERS">
+              <PropertyRef Name="UserID" />
+            </Principal>
+            <Dependent Role="VET_PROFILES">
+              <PropertyRef Name="UserID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_LOGS_VACCINES">
+          <End Role="VACCINES" Type="Self.VACCINES" Multiplicity="1" />
+          <End Role="VACCINATION_LOGS" Type="Self.VACCINATION_LOGS" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="VACCINES">
+              <PropertyRef Name="VaccineID" />
+            </Principal>
+            <Dependent Role="VACCINATION_LOGS">
+              <PropertyRef Name="VaccineID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_LOGS_VETS">
+          <End Role="VET_PROFILES" Type="Self.VET_PROFILES" Multiplicity="1" />
+          <End Role="VACCINATION_LOGS" Type="Self.VACCINATION_LOGS" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="VET_PROFILES">
+              <PropertyRef Name="VetID" />
+            </Principal>
+            <Dependent Role="VACCINATION_LOGS">
+              <PropertyRef Name="VetID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <EntityContainer Name="PetVaccinationDBEntities" annotation:LazyLoadingEnabled="true">
+          <EntitySet Name="PETS" EntityType="Self.PETS" />
+          <EntitySet Name="REMINDERS_SCHEDULE" EntityType="Self.REMINDERS_SCHEDULE" />
+          <EntitySet Name="ROLES" EntityType="Self.ROLES" />
+          <EntitySet Name="sysdiagrams" EntityType="Self.sysdiagrams" />
+          <EntitySet Name="USERS" EntityType="Self.USERS" />
+          <EntitySet Name="VACCINATION_LOGS" EntityType="Self.VACCINATION_LOGS" />
+          <EntitySet Name="VACCINES" EntityType="Self.VACCINES" />
+          <EntitySet Name="VET_PROFILES" EntityType="Self.VET_PROFILES" />
+          <AssociationSet Name="FK_LOGS_PETS" Association="Self.FK_LOGS_PETS">
+            <End Role="PETS" EntitySet="PETS" />
+            <End Role="VACCINATION_LOGS" EntitySet="VACCINATION_LOGS" />
+          </AssociationSet>
+          <AssociationSet Name="FK_PETS_USERS" Association="Self.FK_PETS_USERS">
+            <End Role="USERS" EntitySet="USERS" />
+            <End Role="PETS" EntitySet="PETS" />
+          </AssociationSet>
+          <AssociationSet Name="FK_REMINDERS_PETS" Association="Self.FK_REMINDERS_PETS">
+            <End Role="PETS" EntitySet="PETS" />
+            <End Role="REMINDERS_SCHEDULE" EntitySet="REMINDERS_SCHEDULE" />
+          </AssociationSet>
+          <AssociationSet Name="FK_REMINDERS_VACCINES" Association="Self.FK_REMINDERS_VACCINES">
+            <End Role="VACCINES" EntitySet="VACCINES" />
+            <End Role="REMINDERS_SCHEDULE" EntitySet="REMINDERS_SCHEDULE" />
+          </AssociationSet>
+          <AssociationSet Name="FK_USERS_ROLES" Association="Self.FK_USERS_ROLES">
+            <End Role="ROLES" EntitySet="ROLES" />
+            <End Role="USERS" EntitySet="USERS" />
+          </AssociationSet>
+          <AssociationSet Name="FK_VET_USERS" Association="Self.FK_VET_USERS">
+            <End Role="USERS" EntitySet="USERS" />
+            <End Role="VET_PROFILES" EntitySet="VET_PROFILES" />
+          </AssociationSet>
+          <AssociationSet Name="FK_LOGS_VACCINES" Association="Self.FK_LOGS_VACCINES">
+            <End Role="VACCINES" EntitySet="VACCINES" />
+            <End Role="VACCINATION_LOGS" EntitySet="VACCINATION_LOGS" />
+          </AssociationSet>
+          <AssociationSet Name="FK_LOGS_VETS" Association="Self.FK_LOGS_VETS">
+            <End Role="VET_PROFILES" EntitySet="VET_PROFILES" />
+            <End Role="VACCINATION_LOGS" EntitySet="VACCINATION_LOGS" />
+          </AssociationSet>
+          <EntitySet Name="USER_PROFILES" EntityType="PetVaccinationDBModel.USER_PROFILES" />
+          <AssociationSet Name="FK__USER_PROF__UserI__10566F31" Association="PetVaccinationDBModel.FK__USER_PROF__UserI__10566F31">
+            <End Role="USERS" EntitySet="USERS" />
+            <End Role="USER_PROFILES" EntitySet="USER_PROFILES" />
+          </AssociationSet>
+        </EntityContainer>
+        <EntityType Name="USER_PROFILES">
+          <Key>
+            <PropertyRef Name="ID" />
+          </Key>
+          <Property Name="ID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="UserID" Type="Int32" Nullable="false" />
+          <Property Name="FullName" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="AvatarUrl" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+          <Property Name="Bio" Type="String" MaxLength="500" FixedLength="false" Unicode="true" />
+          <Property Name="Address" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="PhoneNumber" Type="String" MaxLength="20" FixedLength="false" Unicode="false" />
+          <Property Name="DateOfBirth" Type="DateTime" Precision="0" />
+          <Property Name="Gender" Type="String" MaxLength="20" FixedLength="false" Unicode="true" />
+          <Property Name="SocialLinks" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="UpdatedAt" Type="DateTime" Precision="3" />
+          <NavigationProperty Name="USERS" Relationship="PetVaccinationDBModel.FK__USER_PROF__UserI__10566F31" FromRole="USER_PROFILES" ToRole="USERS" />
+        </EntityType>
+        <Association Name="FK__USER_PROF__UserI__10566F31">
+          <End Type="PetVaccinationDBModel.USERS" Role="USERS" Multiplicity="1">
+            <OnDelete Action="Cascade" />
+          </End>
+          <End Type="PetVaccinationDBModel.USER_PROFILES" Role="USER_PROFILES" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="USERS">
+              <PropertyRef Name="UserID" />
+            </Principal>
+            <Dependent Role="USER_PROFILES">
+              <PropertyRef Name="UserID" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+      </Schema>
+    </edmx:ConceptualModels>
+    <!-- C-S mapping content -->
+    <edmx:Mappings>
+      <Mapping Space="C-S" xmlns="http://schemas.microsoft.com/ado/2009/11/mapping/cs">
+        <EntityContainerMapping StorageEntityContainer="PetVaccinationDBModelStoreContainer" CdmEntityContainer="PetVaccinationDBEntities">
+          <EntitySetMapping Name="PETS">
+            <EntityTypeMapping TypeName="PetVaccinationDBModel.PETS">
+              <MappingFragment StoreEntitySet="PETS">
+                <ScalarProperty Name="PetID" ColumnName="PetID" />
+                <ScalarProperty Name="OwnerID" ColumnName="OwnerID" />
+                <ScalarProperty Name="PetName" ColumnName="PetName" />
+                <ScalarProperty Name="Species" ColumnName="Species" />
+                <ScalarProperty Name="Breed" ColumnName="Breed" />
+                <ScalarProperty Name="DateOfBirth" ColumnName="DateOfBirth" />
+                <ScalarProperty Name="Gender" ColumnName="Gender" />
+                <ScalarProperty Name="MicrochipID" ColumnName="MicrochipID" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="REMINDERS_SCHEDULE">
+            <EntityTypeMapping TypeName="PetVaccinationDBModel.REMINDERS_SCHEDULE">
+              <MappingFragment StoreEntitySet="REMINDERS_SCHEDULE">
+                <ScalarProperty Name="ReminderID" ColumnName="ReminderID" />
+                <ScalarProperty Name="PetID" ColumnName="PetID" />
+                <ScalarProperty Name="VaccineID" ColumnName="VaccineID" />
+                <ScalarProperty Name="ScheduledDate" ColumnName="ScheduledDate" />
+                <ScalarProperty Name="Status" ColumnName="Status" />
+                <ScalarProperty Name="LastNotifiedAt" ColumnName="LastNotifiedAt" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="ROLES">
+            <EntityTypeMapping TypeName="PetVaccinationDBModel.ROLES">
+              <MappingFragment StoreEntitySet="ROLES">
+                <ScalarProperty Name="RoleID" ColumnName="RoleID" />
+                <ScalarProperty Name="RoleName" ColumnName="RoleName" />
+                <ScalarProperty Name="Description" ColumnName="Description" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="sysdiagrams">
+            <EntityTypeMapping TypeName="PetVaccinationDBModel.sysdiagrams">
+              <MappingFragment StoreEntitySet="sysdiagrams">
+                <ScalarProperty Name="name" ColumnName="name" />
+                <ScalarProperty Name="principal_id" ColumnName="principal_id" />
+                <ScalarProperty Name="diagram_id" ColumnName="diagram_id" />
+                <ScalarProperty Name="version" ColumnName="version" />
+                <ScalarProperty Name="definition" ColumnName="definition" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="USERS">
+            <EntityTypeMapping TypeName="PetVaccinationDBModel.USERS">
+              <MappingFragment StoreEntitySet="USERS">
+                <ScalarProperty Name="UserID" ColumnName="UserID" />
+                <ScalarProperty Name="RoleID" ColumnName="RoleID" />
+                <ScalarProperty Name="Email" ColumnName="Email" />
+                <ScalarProperty Name="PasswordHash" ColumnName="PasswordHash" />
+                <ScalarProperty Name="FullName" ColumnName="FullName" />
+                <ScalarProperty Name="PhoneNumber" ColumnName="PhoneNumber" />
+                <ScalarProperty Name="CreatedAt" ColumnName="CreatedAt" />
+                <ScalarProperty Name="Status" ColumnName="Status" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="VACCINATION_LOGS">
+            <EntityTypeMapping TypeName="PetVaccinationDBModel.VACCINATION_LOGS">
+              <MappingFragment StoreEntitySet="VACCINATION_LOGS">
+                <ScalarProperty Name="LogID" ColumnName="LogID" />
+                <ScalarProperty Name="PetID" ColumnName="PetID" />
+                <ScalarProperty Name="VaccineID" ColumnName="VaccineID" />
+                <ScalarProperty Name="VetID" ColumnName="VetID" />
+                <ScalarProperty Name="InjectionDate" ColumnName="InjectionDate" />
+                <ScalarProperty Name="BatchNumber" ColumnName="BatchNumber" />
+                <ScalarProperty Name="ReactionNote" ColumnName="ReactionNote" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="VACCINES">
+            <EntityTypeMapping TypeName="PetVaccinationDBModel.VACCINES">
+              <MappingFragment StoreEntitySet="VACCINES">
+                <ScalarProperty Name="VaccineID" ColumnName="VaccineID" />
+                <ScalarProperty Name="VaccineName" ColumnName="VaccineName" />
+                <ScalarProperty Name="DiseaseTarget" ColumnName="DiseaseTarget" />
+                <ScalarProperty Name="Manufacturer" ColumnName="Manufacturer" />
+                <ScalarProperty Name="RecommendedInterval" ColumnName="RecommendedInterval" />
+                <ScalarProperty Name="Status" ColumnName="Status" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="VET_PROFILES">
+            <EntityTypeMapping TypeName="PetVaccinationDBModel.VET_PROFILES">
+              <MappingFragment StoreEntitySet="VET_PROFILES">
+                <ScalarProperty Name="VetID" ColumnName="VetID" />
+                <ScalarProperty Name="UserID" ColumnName="UserID" />
+                <ScalarProperty Name="LicenseNumber" ColumnName="LicenseNumber" />
+                <ScalarProperty Name="ClinicName" ColumnName="ClinicName" />
+                <ScalarProperty Name="ClinicAddress" ColumnName="ClinicAddress" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="USER_PROFILES">
+            <EntityTypeMapping TypeName="PetVaccinationDBModel.USER_PROFILES">
+              <MappingFragment StoreEntitySet="USER_PROFILES">
+                <ScalarProperty Name="UpdatedAt" ColumnName="UpdatedAt" />
+                <ScalarProperty Name="SocialLinks" ColumnName="SocialLinks" />
+                <ScalarProperty Name="Gender" ColumnName="Gender" />
+                <ScalarProperty Name="DateOfBirth" ColumnName="DateOfBirth" />
+                <ScalarProperty Name="PhoneNumber" ColumnName="PhoneNumber" />
+                <ScalarProperty Name="Address" ColumnName="Address" />
+                <ScalarProperty Name="Bio" ColumnName="Bio" />
+                <ScalarProperty Name="AvatarUrl" ColumnName="AvatarUrl" />
+                <ScalarProperty Name="FullName" ColumnName="FullName" />
+                <ScalarProperty Name="UserID" ColumnName="UserID" />
+                <ScalarProperty Name="ID" ColumnName="ID" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+        </EntityContainerMapping>
+      </Mapping>
+    </edmx:Mappings>
+  </edmx:Runtime>
+  <!-- EF Designer content (DO NOT EDIT MANUALLY BELOW HERE) -->
+  <Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
+    <Connection>
+      <DesignerInfoPropertySet>
+        <DesignerProperty Name="MetadataArtifactProcessing" Value="EmbedInOutputAssembly" />
+      </DesignerInfoPropertySet>
+    </Connection>
+    <Options>
+      <DesignerInfoPropertySet>
+        <DesignerProperty Name="ValidateOnBuild" Value="true" />
+        <DesignerProperty Name="EnablePluralization" Value="false" />
+        <DesignerProperty Name="IncludeForeignKeysInModel" Value="true" />
+        <DesignerProperty Name="UseLegacyProvider" Value="false" />
+        <DesignerProperty Name="CodeGenerationStrategy" Value="None" />
+      </DesignerInfoPropertySet>
+    </Options>
+    <!-- Diagram content (shape and connector positions) -->
+    <Diagrams></Diagrams>
+  </Designer>
+</edmx:Edmx>

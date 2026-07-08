@@ -1,0 +1,314 @@
+﻿@{
+    string currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+    var fullName = Session["FullName"]?.ToString() ?? "Quản trị viên";
+    var initial = fullName.Length > 0 ? fullName[0].ToString().ToUpper() : "A";
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewBag.Title — PetCare Admin</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/dashboard.css" />
+    <style>
+        /* Hiệu ứng hover đồng bộ cho khối thông tin cá nhân */
+        .sidebar-user-link {
+            display: block;
+            text-decoration: none;
+            color: inherit;
+            transition: background-color 0.2s ease, transform 0.1s ease;
+            border-radius: 8px;
+        }
+
+            .sidebar-user-link:hover {
+                background-color: rgba(255, 255, 255, 0.05);
+                transform: translateY(-1px);
+            }
+
+        /* Đồng bộ biến CSS theo quy chuẩn hệ thống chống Slop */
+        :root {
+            --admin-bg: #f8fafc;
+            --sidebar-bg: #0f172a;
+            --sidebar-active: #1e293b;
+            --card-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+            --border-radius: 12px;
+            --accent: #0ea5e9;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --success: #10b981;
+        }
+
+        body {
+            background-color: var(--admin-bg);
+            font-family: system-ui, -apple-system, sans-serif;
+            margin: 0;
+        }
+
+        /* ── Cấu trúc Layout lưới đồng bộ ── */
+        .dash-layout {
+            display: flex;
+            min-height: 100dvh;
+        }
+
+        .dash-sidebar {
+            width: 260px;
+            background-color: var(--sidebar-bg);
+            padding: 1.5rem 1rem;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+
+        .sidebar-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            padding: 0.5rem 0.75rem;
+            margin-bottom: 1.5rem;
+            color: #ffffff;
+        }
+
+            .sidebar-logo:hover {
+                color: #ffffff;
+            }
+
+        .logo-name {    
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+
+        /* Khối hiển thị thông tin User đồng nhất các Role */
+        .sidebar-user {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .user-ava {
+            width: 40px;
+            height: 40px;
+            background-color: var(--accent);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        .user-meta {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .user-meta-name {
+            color: #f8fafc;
+            font-weight: 600;
+            font-size: 0.95rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .user-meta-role {
+            font-size: 0.8rem;
+            color: #38bdf8;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        /* Khối Menu Điều Hướng */
+        .sidebar-nav {
+            flex-grow: 1;
+            margin-top: 1rem;
+        }
+
+        .nav-label {
+            color: #475569;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-uppercase: uppercase;
+            padding: 0.75rem 1rem 0.25rem;
+            letter-spacing: 0.5px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #94a3b8;
+            text-decoration: none;
+            padding: 0.75rem 1rem;
+            border-radius: var(--border-radius);
+            margin-bottom: 0.25rem;
+            transition: all 0.2s ease;
+            font-weight: 500;
+        }
+
+            .nav-item:hover {
+                color: #ffffff;
+                background-color: rgba(255, 255, 255, 0.05);
+            }
+
+            .nav-item.active {
+                color: #ffffff;
+                background-color: var(--sidebar-active);
+            }
+
+        .sidebar-footer {
+            margin-top: auto;
+            padding-top: 1.5rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .logout-form {
+            margin: 0;
+        }
+
+        .logout-btn {
+            width: 100%;
+            background: none;
+            border: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #f87171;
+            padding: 0.75rem 1rem;
+            text-align: left;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            border-radius: var(--border-radius);
+        }
+
+            .logout-btn:hover {
+                background-color: rgba(239, 68, 68, 0.05);
+            }
+
+        /* ── Khối Vùng Nội Dung Chính ── */
+        .dash-main {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .dash-topbar {
+            background: #ffffff;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 1rem 2.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .topbar-breadcrumb {
+            font-size: 0.9rem;
+            color: #64748b;
+        }
+
+            .topbar-breadcrumb span {
+                color: #0f172a;
+                font-weight: 500;
+            }
+
+        .topbar-date {
+            font-weight: 600;
+            color: #334155;
+            font-size: 0.9rem;
+        }
+
+        .dash-body {
+            padding: 2.5rem;
+            flex-grow: 1;
+            overflow-y: auto;
+        }
+    </style>
+    @RenderSection("Styles", required: false)
+</head>
+<body>
+    <div class="dash-layout">
+
+        @* ══════════════════════════════════════════
+                     SIDEBAR (ĐỒNG BỘ)
+            ══════════════════════════════════════════ *@
+        <aside class="dash-sidebar" id="sidebar">
+
+            <a href="@Url.Action("OverviewReport", "Admin")" class="sidebar-logo">
+                <div class="logo-icon">🐾</div>
+                <span class="logo-name">PetCare</span>
+            </a>
+
+            @* Khối user profile đồng bộ thiết kế và đường dẫn liên kết tĩnh *@
+            <div class="sidebar-user-link">
+                <div class="sidebar-user" style="margin: 0; padding: 12px;">
+                    @if (Session["AvatarUrl"] != null && !string.IsNullOrEmpty(Session["AvatarUrl"].ToString()))
+                    {
+                        <img src="@Session["AvatarUrl"].ToString()" class="user-ava" style="object-fit: cover; border: none; width: 40px; height: 40px; border-radius: 50%;" alt="Avatar" />
+                    }
+                    else
+                    {
+                        <div class="user-ava">@initial</div>
+                    }
+
+                    <div class="user-meta">
+                        <div class="user-meta-name">@fullName</div>
+                        <div class="user-meta-role">
+                            Quản trị viên <span style="font-size: 10px;">🛡️</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-label">Tổng quan</div>
+                <a href="@Url.Action("OverviewReport","Admin")" class="nav-item @(currentAction == "OverviewReport" ? "active" : "")">
+                    <span class="nav-icon">📊</span> Bảng điều khiển
+                </a>
+
+                <div class="nav-label">Hệ thống</div>
+                <a href="@Url.Action("UserManagement","Admin")" class="nav-item @(currentAction == "UserManagement" ? "active" : "")">
+                    <span class="nav-icon">👥</span> Quản lý người dùng
+                </a>
+                <a href="@Url.Action("VaccineManagement","Admin")" class="nav-item @(currentAction == "VaccineManagement" ? "active" : "")">
+                    <span class="nav-icon">💉</span> Quản lý Vắc-xin
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                @using (Html.BeginForm("Logout", "Account", FormMethod.Post, new { @class = "logout-form" }))
+                {
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="logout-btn">
+                        <span class="nav-icon">⏻</span> Đăng xuất
+                    </button>
+                }
+            </div>
+        </aside>
+
+        @* ══════════════════════════════════════════
+                     MAIN CONTENT (ĐỒNG BỘ)
+            ══════════════════════════════════════════ *@
+        <div class="dash-main">
+            <header class="dash-topbar">
+                <span class="topbar-breadcrumb">
+                    PetCare / Hệ thống / <span>@ViewBag.Title</span>
+                </span>
+                <div class="topbar-space"></div>
+                <span class="topbar-date">@DateTime.Now.ToString("dd/MM/yyyy")</span>
+            </header>
+
+            <main class="dash-body">
+                @RenderBody()
+            </main>
+        </div>
+
+    </div>
+
+    @RenderSection("Scripts", required: false)
+</body>
+</html>

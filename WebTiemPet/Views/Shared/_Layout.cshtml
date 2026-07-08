@@ -1,0 +1,272 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewBag.Title - Pet Vaccination Management System</title>
+    @Styles.Render("~/css")
+    <link href="~/css/site-nav.css" rel="stylesheet" type="text/css" />
+    <link href="~/css/site-index.css" rel="stylesheet" type="text/css" />
+    @Scripts.Render("~/bundles/modernizr")
+    @RenderSection("styles", required: false)
+</head>
+<body>
+
+    <!-- ===================== HEADER ===================== -->
+    <header>
+        <nav class="app-navbar" id="appNavbar">
+            <div class="app-navbar-inner">
+
+                <!-- Logo / Brand -->
+                @Html.ActionLink("🐾 PetVax System", "Index", "Home", new { area = "" }, new { @class = "navbar-brand" })
+
+                <button type="button" class="navbar-toggler" id="navToggler"
+                        title="Toggle navigation" aria-controls="navCollapse"
+                        aria-expanded="false" aria-label="Toggle navigation">
+                    <span></span><span></span><span></span>
+                </button>
+
+                <div class="nav-collapse" id="navCollapse">
+                    <ul class="navbar-nav">
+
+                        @* ================= MENU CHUNG (ai cũng thấy) ================= *@
+                        <li class="nav-item">
+                            @Html.ActionLink("Trang chủ", "Index", "Home", new { area = "" }, new { @class = "nav-link" })
+                        </li>
+
+                        @if (Request.IsAuthenticated)
+                        {
+                            @* ================= ADMIN MENU ================= *@
+                            if (User.IsInRole("Admin"))
+                            {
+                                <li class="nav-item dropdown">
+                                    <a class="nav-link dropdown-toggle" href="#" data-dropdown="adminDropdown">
+                                        Quản trị hệ thống <span class="caret"></span>
+                                    </a>
+                                    <ul class="dropdown-menu" id="adminDropdown">
+                                        <li>@Html.ActionLink("Tổng quan (Dashboard)", "OverviewReport", "Admin", new { area = "Admin" }, new { @class = "dropdown-item" })</li>
+                                        <li>@Html.ActionLink("Quản lý người dùng", "UserManagement", "Admin", new { area = "Admin" }, new { @class = "dropdown-item" })</li>
+                                        <li>@Html.ActionLink("Danh mục Vắc-xin", "VaccineManagement", "Admin", new { area = "Admin" }, new { @class = "dropdown-item" })</li>
+                                    </ul>
+                                </li>
+                            }
+
+                            @* ================= VET (BÁC SĨ) MENU ================= *@
+                            if (User.IsInRole("Vet"))
+                            {
+                                <li class="nav-item dropdown">
+                                    <a class="nav-link dropdown-toggle" href="#" data-dropdown="vetDropdown">
+                                        Khám &amp; Tiêm chủng <span class="caret"></span>
+                                    </a>
+                                    <ul class="dropdown-menu" id="vetDropdown">
+                                        <li>@Html.ActionLink("Lịch tiêm hôm nay", "ScheduleList", "Vet", new { area = "Vet" }, new { @class = "dropdown-item" })</li>
+                                        <li>@Html.ActionLink("Tra cứu thú cưng", "SearchPet", "Vet", new { area = "Vet" }, new { @class = "dropdown-item" })</li>
+                                        <li>@Html.ActionLink("Tạo phiếu tiêm mới", "VaccinationLog", "Vet", new { area = "Vet" }, new { @class = "dropdown-item" })</li>
+                                    </ul>
+                                </li>
+                            }
+
+                            @* ================= CUSTOMER (CHỦ NUÔI) MENU ================= *@
+                            if (User.IsInRole("Customer"))
+                            {
+                                <li class="nav-item dropdown">
+                                    <a class="nav-link dropdown-toggle" href="#" data-dropdown="customerDropdown">
+                                        Thú cưng của tôi <span class="caret"></span>
+                                    </a>
+                                    <ul class="dropdown-menu" id="customerDropdown">
+                                        <li>@Html.ActionLink("Bảng điều khiển", "Dashboard", "Customer", new { area = "Customer" }, new { @class = "dropdown-item" })</li>
+                                        <li>@Html.ActionLink("Danh sách thú cưng", "PetList", "Customer", new { area = "Customer" }, new { @class = "dropdown-item" })</li>
+                                        <li>@Html.ActionLink("Thêm thú cưng mới", "PetCreate", "Customer", new { area = "Customer" }, new { @class = "dropdown-item" })</li>
+                                    </ul>
+                                </li>
+                            }
+                        }
+                            
+                        <li class="nav-item">
+                            @Html.ActionLink("Giới thiệu", "About", "Home", new { area = "" }, new { @class = "nav-link" })
+                        </li>
+                        <li class="nav-item">
+                            @Html.ActionLink("Liên hệ", "Contact", "Home", new { area = "" }, new { @class = "nav-link" })
+                        </li>
+                    </ul>
+
+                    @* ================= KHU VỰC ĐĂNG NHẬP / ĐĂNG XUẤT ================= *@
+                <ul class="navbar-nav navbar-nav-end">
+                    @if (Session["UserID"] != null)
+                    {
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle user-profile-toggle" href="#" data-dropdown="userDropdown" style="display: flex; align-items: center; gap: 8px;">
+                                <span class="user-avatar" style="background: #10b981; color: white; width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; font-weight: bold; font-size: 13px;">
+                                    @(Session["FullName"] != null ? Session["FullName"].ToString().Substring(0, 1).ToUpper() : "U")
+                                </span>
+                                <span>Xin chào, <strong>@Session["FullName"]</strong></span>
+                                <span class="caret"></span>
+                            </a>
+                            <ul class="dropdown-menu" id="userDropdown">
+                                @{
+                                    string currentRole = Session["RoleName"]?.ToString().Trim().ToLower();
+                                    if (currentRole == "admin")
+                                    {
+                                        <li>@Html.ActionLink("Quản trị hệ thống", "OverviewReport", "Admin", new { area = "Admin" }, new { @class = "dropdown-item" })</li>
+                                    }
+                                    else if (currentRole == "veterinarian" || currentRole == "vet")
+                                    {
+                                        <li>@Html.ActionLink("Lịch khám hôm nay", "ScheduleList", "Vet", new { area = "Vet" }, new { @class = "dropdown-item" })</li>
+                                    }
+                                    else
+                                    {
+                                        <li>@Html.ActionLink("Bảng điều khiển", "Dashboard", "Customer", new { area = "Customer" }, new { @class = "dropdown-item" })</li>
+                                    }
+                                }
+                                <li><hr class="dropdown-divider" style="margin: 4px 0; border-top: 1px solid #334155;" /></li>
+                                <li>
+                                    @using (Html.BeginForm("Logout", "Account", FormMethod.Post, new { id = "logoutForm" }))
+                                    {
+                                        @Html.AntiForgeryToken()
+                                        <a href="javascript:document.getElementById('logoutForm').submit()" class="dropdown-item" style="color: #ef4444;">Đăng xuất</a>
+                                    }
+                                </li>
+                            </ul>
+                        </li>
+                    }
+                    else
+                    {
+                        <li class="nav-item">
+                            @Html.ActionLink("Đăng nhập", "Login", "Account", new { area = "" }, new { @class = "nav-link" })
+                        </li>
+                        <li class="nav-item">
+                            @Html.ActionLink("Đăng ký", "Register", "Account", new { area = "" }, new { @class = "nav-link nav-link-btn" })
+                        </li>
+                    }
+                </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- ===================== BODY ===================== -->
+    <main class="container body-content">
+        @if (IsSectionDefined("Breadcrumb"))
+        {
+            @RenderSection("Breadcrumb", required: false)
+        }
+
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                @TempData["SuccessMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                @TempData["ErrorMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+
+        @RenderBody()
+    </main>
+
+    <!-- ===================== FOOTER ===================== -->
+    <footer class="app-footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4">
+                    <h5>🐾 PetVax System</h5>
+                    <p>Hệ thống Quản lý Tiêm chủng Thú y — chăm sóc sức khỏe cho thú cưng của bạn.</p>
+                </div>
+                <div class="col-md-4">
+                    <h5>Liên kết nhanh</h5>
+                    <ul class="footer-links">
+                        <li>@Html.ActionLink("Trang chủ", "Index", "Home")</li>
+                        <li>@Html.ActionLink("Giới thiệu", "About", "Home")</li>
+                        <li>@Html.ActionLink("Liên hệ", "Contact", "Home")</li>
+                    </ul>
+                </div>
+                <div class="col-md-4">
+                    <h5>Liên hệ</h5>
+                    <p>Email: support@petvax.vn<br />Hotline: 1900 1234</p>
+                </div>
+            </div>
+            <hr />
+            <p class="text-center mb-0">&copy; @DateTime.Now.Year - PetVax System. All rights reserved.</p>
+        </div>
+    </footer>
+
+    @Scripts.Render("~/bundles/jquery")
+    @Scripts.Render("~/bundles/bootstrap")
+
+    <script>
+        (function () {
+            var toggler = document.getElementById('navToggler');
+            var collapse = document.getElementById('navCollapse');
+            var navbar = document.getElementById('appNavbar');
+
+            if (toggler && collapse) {
+                var togglerEl = toggler;
+                var collapseEl = collapse;
+                togglerEl.addEventListener('click', function () {
+                    var isOpen = collapseEl.classList.toggle('open');
+                    togglerEl.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+                });
+            }
+
+            // Dropdown (click to open, click outside to close)
+            var dropdownToggles = document.querySelectorAll('.dropdown-toggle');
+            for (var i = 0; i < dropdownToggles.length; i++) {
+                (function (link) {
+                    link.addEventListener('click', function (e) {
+                        e.preventDefault();
+                        var targetId = link.getAttribute('data-dropdown');
+                        if (!targetId) { return; }
+
+                        var menu = document.getElementById(targetId);
+                        if (!menu) { return; }
+
+                        var isOpen = menu.classList.contains('open');
+                        var openMenus = document.querySelectorAll('.dropdown-menu.open');
+                        for (var j = 0; j < openMenus.length; j++) {
+                            openMenus[j].classList.remove('open');
+                        }
+
+                        if (!isOpen) {
+                            menu.classList.add('open');
+                        }
+                    });
+                })(dropdownToggles[i]);
+            }
+
+            document.addEventListener('click', function (e) {
+                if (!navbar) { return; }
+
+                var target = e.target;
+                if (!(target instanceof Node) || !navbar.contains(target)) {
+                    var openMenus = document.querySelectorAll('.dropdown-menu.open');
+                    for (var k = 0; k < openMenus.length; k++) {
+                        openMenus[k].classList.remove('open');
+                    }
+
+                    var collapseEl2 = collapse;
+                    var togglerEl2 = toggler;
+                    if (collapseEl2) { collapseEl2.classList.remove('open'); }
+                    if (togglerEl2) { togglerEl2.setAttribute('aria-expanded', 'false'); }
+                }
+            });
+})();
+window.addEventListener('pageshow', function (event) {
+    // event.persisted = true có nghĩa là trang web này vừa được lôi ra từ bộ nhớ đệm (Cache nút Back)
+    var historyTraversal = event.persisted ||
+        (typeof window.performance != "undefined" &&
+            window.performance.navigation.type === 2);
+    if (historyTraversal) {
+        // Ép buộc trang web phải reload tải lại hoàn toàn dữ liệu mới từ Server
+        window.location.reload();
+    }
+});
+    </script>
+
+    @RenderSection("scripts", required: false)
+</body>
+</html>

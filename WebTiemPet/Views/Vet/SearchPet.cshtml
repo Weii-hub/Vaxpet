@@ -1,0 +1,38 @@
+﻿@model IEnumerable<WebTiemPet.Models.PETS>
+@{
+    Layout = "~/Views/Shared/_LayoutDashboard.cshtml";
+    ViewBag.Title = "Tra cứu thông tin thú cưng";
+}
+<div class="vet-search-wrapper" style="margin-bottom: 24px;">
+    @using (Html.BeginForm("SearchPet", "Vet", FormMethod.Get, new { @class = "vet-search-form" }))
+    {
+        <input type="text" name="query" value="@ViewBag.CurrentQuery" placeholder="Nhập tên thú cưng hoặc mã số Microchip..." class="vet-form-control vet-search-input" required />
+        <button type="submit" class="vet-btn vet-btn-primary">Tìm kiếm nhanh</button>
+    }
+</div>
+
+<div class="vet-grid">
+    @if (Model != null)
+    {
+        if (!Model.Any() && !string.IsNullOrEmpty(ViewBag.CurrentQuery))
+        {
+            <div class="vet-alert vet-alert-danger" style="grid-column: 1 / -1; width: 100%;">Không tìm thấy thú cưng nào khớp với từ khóa tìm kiếm.</div>
+        }
+        foreach (var pet in Model)
+        {
+            <div class="vet-card">
+                <div class="vet-card-header">
+                    <h4 class="vet-card-title">@pet.PetName</h4>
+                    <span class="vet-pet-badge">@pet.Species</span>
+                </div>
+                <div class="vet-card-body">
+                    <p class="vet-info-row"><strong>Mã Chip:</strong> @(string.IsNullOrEmpty(pet.MicrochipID) ? "Không có" : pet.MicrochipID)</p>
+                    <p class="vet-info-row"><strong>Ngày sinh:</strong> @pet.DateOfBirth.ToString("dd/MM/yyyy")</p>
+                </div>
+                <div class="vet-card-footer">
+                    <a href="@Url.Action("PetMedicalHistory", "Vet", new { id = pet.PetID })" class="vet-btn vet-btn-primary vet-btn-block">Vào sổ tiêm chủng</a>
+                </div>
+            </div>
+        }
+    }
+</div>

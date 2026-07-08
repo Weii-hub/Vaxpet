@@ -1,0 +1,136 @@
+﻿@model WebTiemPet.Models.PETS
+@{
+    ViewBag.Title = "Đặt lịch hẹn tiêm phòng";
+    Layout = null;
+}
+
+<link rel="stylesheet" href="~/css/pet-style.css" />
+
+<style>
+    /* DANH SÁCH LỚP CẤU TRÚC THEME TỐI & HIỆU ỨNG THAY THẾ 'THIS' ĐỂ XÓA SẠCH LỖI TS2683 */
+    .create-schedule-container {
+        padding: 40px 16px;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        box-sizing: border-box;
+    }
+
+    .schedule-form-card {
+        width: 100%;
+        max-width: 460px;
+        padding: 32px;
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
+        border: 1px solid #1e293b;
+        background-color: #111827;
+        border-radius: 12px;
+    }
+
+    .form-input-field {
+        width: 100%;
+        background-color: #1f2937;
+        border: 1px solid #334155;
+        border-radius: 8px;
+        padding: 12px;
+        color: #fff;
+        font-size: 14px;
+        outline: none;
+        box-sizing: border-box;
+        transition: border-color 0.2s;
+    }
+
+        /* Tạo hiệu ứng Focus bằng CSS thay vì viết inline gập lỗi 'this' */
+        .form-input-field:focus {
+            border-color: #d97706 !important;
+        }
+
+    .btn-action-cancel {
+        flex: 1;
+        text-align: center;
+        padding: 12px;
+        background-color: #1f2937;
+        border: 1px solid #334155;
+        color: #cbd5e1;
+        font-size: 14px;
+        font-weight: 500;
+        border-radius: 8px;
+        text-decoration: none;
+        transition: background-color 0.2s;
+    }
+
+        .btn-action-cancel:hover {
+            background-color: #334155;
+        }
+
+    .btn-action-submit {
+        flex: 1;
+        padding: 12px;
+        background-color: #d97706;
+        border: none;
+        color: #fff;
+        font-size: 14px;
+        font-weight: 600;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: background-color 0.2s;
+    }
+
+        .btn-action-submit:hover {
+            background-color: #b45309;
+        }
+</style>
+
+<div class="pet-body-bg create-schedule-container">
+
+    <div class="schedule-form-card">
+
+        <div style="margin-bottom: 24px; text-align: center;">
+            <h1 style="font-size: 22px; font-weight: 700; color: #fff; margin: 0 0 8px 0; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                <span style="color: #f59e0b;">📅</span> Đặt lịch hẹn tiêm phòng
+            </h1>
+            <p style="font-size: 14px; color: #94a3b8; margin: 0;">
+                Đăng ký mũi tiêm cho bé: <strong style="color: #34d399;">@Model.PetName</strong> (@Model.Species)
+            </p>
+        </div>
+
+        <form action="@Url.Action("CreateSchedule", "Schedule")" method="post">
+
+            <input type="hidden" name="PetID" value="@Model.PetID" />
+
+            <div style="margin-bottom: 20px;">
+                <label for="VaccineID" style="display: block; font-size: 13px; font-weight: 500; color: #94a3b8; margin-bottom: 8px;">
+                    Loại vắc-xin đăng ký tiêm
+                </label>
+                <select id="VaccineID" name="VaccineID" required class="form-input-field">
+                    <option value="">-- Chọn loại vắc-xin mục tiêu --</option>
+                    @if (ViewBag.Vaccines != null)
+                    {
+                        foreach (var vaccine in ViewBag.Vaccines)
+                        {
+                            <option value="@vaccine.VaccineID">@vaccine.VaccineName (@vaccine.DiseaseTarget)</option>
+                        }
+                    }
+                </select>
+            </div>
+
+            <div style="margin-bottom: 28px;">
+                <label for="ScheduledDate" style="display: block; font-size: 13px; font-weight: 500; color: #94a3b8; margin-bottom: 8px;">
+                    Ngày hẹn mong muốn
+                </label>
+                <input type="date" id="ScheduledDate" name="ScheduledDate" required min="@DateTime.Now.ToString("yyyy-MM-dd")"
+                       class="form-input-field" style="color-scheme: dark;" />
+            </div>
+
+            <div style="display: flex; gap: 16px; border-top: 1px solid #1e293b; padding-top: 20px;">
+                <a href="@Url.Action("PetDetail", "Customer", new { id = Model.PetID })" class="btn-action-cancel">
+                    Hủy bỏ
+                </a>
+                <button type="submit" class="btn-action-submit">
+                    Xác nhận đặt lịch
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

@@ -1,0 +1,59 @@
+﻿@model IEnumerable<WebTiemPet.Models.REMINDERS_SCHEDULE>
+
+    @{
+    ViewBag.Title = "Danh sách lịch hẹn chờ phê duyệt";
+    Layout = "~/Views/Shared/_Layout.cshtml"; // Hoặc layout admin/vet của bạn
+    }
+
+    <h2>Danh sách lịch hẹn chờ bác sĩ phê duyệt</h2>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+    <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+    <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+    }
+
+    <table class="table table-bordered table-striped">
+        <thead>
+            <tr>
+                <th>Tên Thú Cưng</th>
+                <th>Loại Vaccine</th>
+                <th>Ngày Hẹn Tiêm</th>
+                <th>Trạng Thái</th>
+                <th>Hành Động</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model != null && Model.Any())
+            {
+            foreach (var item in Model)
+            {
+            <tr>
+                <td>@(item.PETS != null ? item.PETS.PetName : "Không rõ")</td>
+                <td>@(item.VACCINES != null ? item.VACCINES.VaccineName : "Không rõ")</td>
+                <td>@(item.ScheduledDate.HasValue ? item.ScheduledDate.Value.ToString("dd/MM/yyyy") : "Chưa đặt")</td>
+                <td><span class="badge bg-warning">@item.Status</span></td>
+                <td>
+                    @using (Html.BeginForm("ProcessScheduleApproval", "Vet", FormMethod.Post, new { style = "display:inline;" }))
+                    {
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="reminderId" value="@item.ReminderID" />
+
+                    <button type="submit" name="actionType" value="APPROVE" class="btn btn-success btn-sm">Duyệt</button>
+                    <button type="submit" name="actionType" value="REJECT" class="btn btn-danger btn-sm">Từ chối</button>
+                    }
+                </td>
+            </tr>
+            }
+            }
+            else
+            {
+            <tr>
+                <td colspan="5" class="text-center">Hiện tại không có lịch hẹn nào đang chờ duyệt.</td>
+            </tr>
+            }
+        </tbody>
+    </table>

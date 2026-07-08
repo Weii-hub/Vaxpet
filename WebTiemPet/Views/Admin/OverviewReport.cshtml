@@ -1,0 +1,70 @@
+﻿@{
+    ViewBag.Title = "Tổng quan hệ thống";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+@{
+    // Ép kiểu (int) tường minh để sửa lỗi
+    var totalPets = (int)(ViewBag.TotalPets ?? 0);
+    var pendingCount = (int)(ViewBag.PendingCount ?? 0);
+    var overdueCount = (int)(ViewBag.OverdueCount ?? 0);
+
+    // Đảm bảo ép kiểu chính xác cho DateTime nếu có sử dụng
+    var today = ViewBag.Today != null ? (DateTime)ViewBag.Today : DateTime.Today;
+}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold text-dark m-0">Tổng quan báo cáo</h2>
+        <p class="text-muted m-0">Dữ liệu phân tích thời gian thực của hệ thống phòng khám.</p>
+    </div>
+    <button class="btn btn-outline-dark btn-sm fw-semibold px-3 py-2" onclick="window.print()">🖨️ Xuất báo cáo nhanh</button>
+</div>
+
+<div class="row g-4 mb-5">
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="metric-card">
+            <div>
+                <p class="text-muted mb-1 text-uppercase fw-bold small" style="letter-spacing: 0.5px;">Tổng số thú cưng</p>
+                <h3 class="fw-bold m-0 text-dark">@ViewBag.TotalPets</h3>
+            </div>
+            <div style="font-size: 2rem;">🐕</div>
+        </div>
+    </div>
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="metric-card">
+            <div>
+                <p class="text-muted mb-1 text-uppercase fw-bold small" style="letter-spacing: 0.5px;">Thành viên đăng ký</p>
+                <h3 class="fw-bold m-0 text-dark">@ViewBag.TotalUsers</h3>
+            </div>
+            <div style="font-size: 2rem;">👥</div>
+        </div>
+    </div>
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="metric-card">
+            <div>
+                <p class="text-muted mb-1 text-uppercase fw-bold small" style="letter-spacing: 0.5px;">Ca tiêm hôm nay</p>
+                <h3 class="fw-bold m-0 text-dark">@ViewBag.AppointmentsToday</h3>
+            </div>
+            <div style="font-size: 2rem;">📅</div>
+        </div>
+    </div>
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="metric-card">
+            <div>
+                <p class="text-muted mb-1 text-uppercase fw-bold small" style="letter-spacing: 0.5px;">Vắc-xin trong kho</p>
+                <h3 class="fw-bold m-0 text-dark">@ViewBag.VaccineStock <span class="fs-6 fw-normal text-muted">liều</span></h3>
+            </div>
+            <div style="font-size: 2rem;">💉</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-12 col-lg-8">
+        <div class="custom-table-card p-4">
+            <h5 class="fw-bold mb-3 text-dark">Tình trạng vận hành hôm nay</h5>
+            <div class="alert alert-success d-flex align-items-center m-0 border-0" style="background-color: #f0fdf4; color: #166534;" role="alert">
+                <div>⚡ Hệ thống máy chủ cơ sở dữ liệu kết nối ổn định. Không phát hiện lỗi nghẽn cổng kết nối trực tuyến.</div>
+            </div>
+        </div>
+    </div>
+</div>

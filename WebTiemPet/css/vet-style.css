@@ -1,0 +1,333 @@
+﻿/* ==========================================================================
+   DỰ ÁN WEBTIEAMPET - PHÂN HỆ BÁC SĨ THÚ Y (VET STYLE CHUẨN)
+   ========================================================================== */
+
+:root {
+    --vet-bg-main: #0f172a;
+    --vet-bg-card: #1e293b;
+    --vet-bg-input: #0f172a;
+    --vet-border-color: #334155;
+    --vet-text-primary: #f8fafc;
+    --vet-text-secondary: #94a3b8;
+    --vet-primary: #3b82f6;
+    --vet-success: #10b981;
+    --vet-warning: #f59e0b;
+    --vet-danger: #ef4444;
+}
+
+.vet-container {
+    background-color: var(--vet-bg-main);
+    color: var(--vet-text-primary);
+    padding: 24px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    min-height: 80vh;
+}
+
+/* Tiêu đề trang */
+.vet-header, .vet-header-box {
+    margin-bottom: 24px;
+}
+
+.vet-page-title {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--vet-text-primary);
+    margin: 0 0 6px 0;
+}
+
+.vet-page-subtitle {
+    font-size: 14px;
+    color: var(--vet-text-secondary);
+    margin: 0;
+}
+
+/* Thẻ bọc & Card */
+.vet-filter-card, .vet-form-section, .vet-history-section {
+    background-color: var(--vet-bg-card);
+    border: 1px solid var(--vet-border-color);
+    border-radius: 12px; /* Khóa đồng bộ bo góc Shape Consistency Lock */
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+.vet-section-title {
+    font-size: 18px;
+    font-weight: 600;
+    margin-top: 0;
+    margin-bottom: 16px;
+    color: var(--vet-text-primary);
+}
+
+/* Form & Input điều hướng */
+.vet-filter-form, .vet-search-form {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.vet-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.vet-form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+}
+
+.vet-label {
+    font-size: 13px;
+    color: var(--vet-text-secondary);
+    font-weight: 500;
+}
+
+.vet-form-control {
+    background-color: var(--vet-bg-input);
+    border: 1px solid var(--vet-border-color);
+    color: var(--vet-text-primary);
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+    box-sizing: border-box;
+}
+
+    .vet-form-control:focus {
+        border-color: var(--vet-primary);
+    }
+
+/* Thành phần Nút bấm */
+.vet-btn {
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.2s;
+}
+
+    .vet-btn:hover {
+        opacity: 0.9;
+    }
+
+.vet-btn-sm {
+    padding: 6px 12px;
+    font-size: 13px;
+    border-radius: 6px;
+}
+
+.vet-btn-primary {
+    background-color: var(--vet-primary);
+    color: white;
+}
+
+.vet-btn-success {
+    background-color: var(--vet-success);
+    color: white;
+}
+
+.vet-btn-secondary {
+    background-color: #475569;
+    color: white;
+}
+
+.vet-btn-block {
+    width: 100%;
+}
+
+/* Bảng dữ liệu */
+.vet-table-responsive {
+    border: 1px solid var(--vet-border-color);
+    border-radius: 12px;
+    overflow: hidden;
+    background-color: var(--vet-bg-card);
+}
+
+.vet-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 14px;
+}
+
+    .vet-table th {
+        background-color: #334155;
+        color: var(--vet-text-primary);
+        padding: 14px;
+        font-weight: 600;
+    }
+
+    .vet-table td {
+        padding: 14px;
+        border-bottom: 1px solid var(--vet-border-color);
+        vertical-align: middle;
+    }
+
+    .vet-table tr:last-child td {
+        border-bottom: none;
+    }
+
+.vet-table-empty {
+    text-align: center;
+    color: var(--vet-text-secondary);
+    padding: 30px !important;
+}
+
+/* Các thành phần trang trí nhỏ (Badges & Texts) */
+.vet-pet-name {
+    font-weight: 700;
+    color: var(--vet-text-primary);
+    display: block;
+}
+
+.vet-pet-badge {
+    background: #334155;
+    color: #cbd5e1;
+    font-size: 11px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-weight: 500;
+    margin-top: 4px;
+    display: inline-block;
+}
+
+.vet-vaccine-name {
+    color: #3b82f6;
+    font-weight: 600;
+}
+
+.vet-date-text {
+    color: #f8fafc;
+}
+
+.vet-code {
+    background: #0f172a;
+    padding: 4px 8px;
+    border-radius: 6px;
+    color: #f43f5e;
+    font-family: monospace;
+    font-size: 13px;
+    border: 1px solid var(--vet-border-color);
+}
+
+.vet-text-muted {
+    color: var(--vet-text-secondary);
+}
+
+/* Nhãn trạng thái (Badge status) */
+.vet-badge {
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    display: inline-block;
+}
+
+.vet-badge-warning {
+    background-color: rgba(245, 158, 11, 0.2);
+    color: var(--vet-warning);
+}
+
+.vet-badge-info {
+    background-color: rgba(59, 130, 246, 0.2);
+    color: #60a5fa;
+}
+
+/* Thông báo Alert & Toast */
+.vet-alert {
+    padding: 12px 16px;
+    border-radius: 8px;
+    margin-bottom: 16px;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.vet-alert-success {
+    background-color: rgba(16, 185, 129, 0.15);
+    border: 1px solid var(--vet-success);
+    color: #34d399;
+}
+
+.vet-alert-danger {
+    background-color: rgba(239, 68, 68, 0.15);
+    border: 1px solid var(--vet-danger);
+    color: #f87171;
+}
+
+.vet-toast-info {
+    background: rgba(59, 130, 246, 0.1);
+    border: 1px solid var(--vet-primary);
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 16px;
+    color: #93c5fd;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+/* Bố cục lưới tìm kiếm */
+.vet-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+    margin-top: 20px;
+}
+
+.vet-card {
+    background: var(--vet-bg-card);
+    border: 1px solid var(--vet-border-color);
+    border-radius: 12px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.vet-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 12px;
+}
+
+.vet-card-title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.vet-info-row {
+    font-size: 13px;
+    margin: 4px 0;
+    color: var(--vet-text-secondary);
+}
+
+.text-center {
+    text-align: center;
+}
+
+.vet-action-group {
+    display: inline-flex;
+    gap: 8px;
+    justify-content: center;
+}
+
+.vet-link-back {
+    color: var(--vet-primary);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+    .vet-link-back:hover {
+        text-decoration: underline;
+    }

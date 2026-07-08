@@ -1,0 +1,121 @@
+﻿/* Hệ màu & Nền tảng Dark Theme */
+.pet-body-bg {
+    background-color: #0B0F19;
+    color: #e2e8f0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* Thẻ khối (Cards) */
+.pet-card {
+    background-color: #161D30;
+    border: 1px solid #1e293b;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2);
+}
+
+/* Hệ thống Nút (Buttons) */
+.btn-pet-primary {
+    background-color: #059669;
+    color: #ffffff;
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-weight: 500;
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    transition: background-color 0.2s;
+}
+
+    .btn-pet-primary:hover {
+        background-color: #10b981;
+    }
+
+.btn-pet-secondary {
+    background-color: #334155;
+    color: #cbd5e1;
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-weight: 500;
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    transition: background-color 0.2s;
+}
+
+    .btn-pet-secondary:hover {
+        background-color: #475569;
+    }
+
+.btn-pet-accent {
+    background-color: #d97706;
+    color: #ffffff;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-block;
+    transition: background-color 0.2s;
+}
+
+    .btn-pet-accent:hover {
+        background-color: #f59e0b;
+    }
+
+/* Form Controls */
+.pet-form-group {
+    margin-bottom: 16px;
+}
+
+.pet-label {
+    display: block;
+    font-size: 13px;
+    color: #94a3b8;
+    margin-bottom: 6px;
+}
+
+.pet-input {
+    width: 100%;
+    background-color: #0B0F19;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 8px 12px;
+    color: #ffffff;
+    font-size: 14px;
+    box-sizing: border-box;
+}
+
+    .pet-input:focus {
+        border-color: #10b981;
+        outline: none;
+    }
+
+/* Badges trạng thái */
+.pet-badge {
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.badge-male {
+    background-color: rgba(59, 130, 246, 0.1);
+    color: #60a5fa;
+}
+
+.badge-female {
+    background-color: rgba(236, 72, 153, 0.1);
+    color: #f472b6;
+}
+
+.badge-amber {
+    background-color: rgba(245, 158, 11, 0.1);
+    color: #fbbf24;
+}
+
+.badge-emerald {
+    background-color: rgba(16, 185, 129, 0.1);
+    color: #34d399;
+}

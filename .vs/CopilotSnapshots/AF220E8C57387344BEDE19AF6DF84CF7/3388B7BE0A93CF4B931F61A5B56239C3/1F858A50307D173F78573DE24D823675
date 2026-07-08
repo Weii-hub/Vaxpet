@@ -1,0 +1,131 @@
+﻿@model WebTiemPet.Models.LoginViewModel
+@{
+    Layout = null;
+    ViewBag.Title = "Đăng nhập";
+}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Đăng nhập — PetCare</title>
+    <link rel="stylesheet" href="~/css/auth.css" />
+</head>
+<body class="auth-body">
+
+    <div class="auth-panel-left">
+        <span class="paw-float">🐾</span>
+        <span class="paw-float">🐾</span>
+        <span class="paw-float">🐾</span>
+
+        <a href="/" class="auth-brand">
+            <div class="auth-brand-icon">🐾</div>
+            <span class="auth-brand-name">PetCare</span>
+        </a>
+
+        <div class="auth-panel-copy">
+            <h2>Hồ sơ thú cưng &amp; lịch tiêm chủng trong tầm tay</h2>
+            <p>Quản lý sức khỏe toàn diện cho thú cưng — từ hồ sơ cá nhân đến nhắc lịch vaccine tự động.</p>
+        </div>
+
+        <ul class="auth-features">
+            <li><span class="feature-dot"></span> Nhắc lịch tiêm chủng tự động</li>
+            <li><span class="feature-dot"></span> Hồ sơ sức khỏe đầy đủ theo từng thú cưng</li>
+            <li><span class="feature-dot"></span> Kết nối trực tiếp với bác sĩ thú y</li>
+            <li><span class="feature-dot"></span> Cảnh báo lịch quá hạn rõ ràng</li>
+        </ul>
+    </div>
+
+    <div class="auth-panel-right">
+        <div class="auth-form-box">
+
+            <h1 class="auth-form-title">Đăng nhập</h1>
+            <p class="auth-form-subtitle">Chào mừng trở lại! Nhập thông tin tài khoản của bạn.</p>
+
+            @if (TempData["RegisterSuccess"] != null)
+            {
+                <div class="alert-auth success">✅ @TempData["RegisterSuccess"]</div>
+            }
+
+            @if (!ViewData.ModelState.IsValid && ViewData.ModelState.ContainsKey(""))
+            {
+                foreach (var err in ViewData.ModelState[""].Errors)
+                {
+                    <div class="alert-auth error">⚠️ @err.ErrorMessage</div>
+                }
+            }
+
+            @using (Html.BeginForm("Login", "Account",
+                        new { returnUrl = ViewBag.ReturnUrl },
+                        FormMethod.Post, new { novalidate = "novalidate" }))
+            {
+                @Html.AntiForgeryToken()
+
+                <div class="form-group">
+                    <label for="Email">Email <span class="req">*</span></label>
+                    @Html.TextBoxFor(m => m.Email, new
+                    {
+                        @class = "form-control-auth" + (ViewData.ModelState["Email"]?.Errors.Count > 0 ? " is-invalid" : ""),
+                        id = "Email",
+                        placeholder = "name@example.com",
+                        type = "email",
+                        autocomplete = "email"
+                    })
+                    @if (ViewData.ModelState["Email"]?.Errors.Count > 0)
+                    {
+                        <span class="field-error">⚠ @ViewData.ModelState["Email"].Errors[0].ErrorMessage</span>
+                    }
+                </div>
+
+                <div class="form-group">
+                    <label for="Password">Mật khẩu <span class="req">*</span></label>
+                    <div class="password-wrapper">
+                        @Html.PasswordFor(m => m.Password, new
+                        {
+                            @class = "form-control-auth" + (ViewData.ModelState["Password"]?.Errors.Count > 0 ? " is-invalid" : ""),
+                            id = "Password",
+                            placeholder = "Nhập mật khẩu",
+                            autocomplete = "current-password"
+                        })
+                        <button type="button" class="toggle-password"
+                                onclick="togglePwd('Password',this)"
+                                aria-label="Hiện/ẩn mật khẩu">
+                            👁
+                        </button>
+                    </div>
+                    @if (ViewData.ModelState["Password"]?.Errors.Count > 0)
+                    {
+                        <span class="field-error">⚠ @ViewData.ModelState["Password"].Errors[0].ErrorMessage</span>
+                    }
+                </div>
+
+                <div class="remember-row">
+                    <label class="remember-label">
+                        @Html.CheckBoxFor(m => m.RememberMe)
+                        Ghi nhớ đăng nhập
+                    </label>
+                    <a href="#" class="forgot-link">Quên mật khẩu?</a>
+                </div>
+
+                <button type="submit" class="btn-auth">Đăng nhập</button>
+            }
+
+            <div class="auth-divider">hoặc</div>
+            <div class="auth-switch">
+                Chưa có tài khoản?
+                <a href="@Url.Action("Register","Account")">Tạo tài khoản miễn phí</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // @ts-nocheck
+        function togglePwd(id, btn) {
+            var inp = /** @type {HTMLInputElement} */ (document.getElementById(id));
+            if (!inp) return;
+            inp.type = inp.type === 'password' ? 'text' : 'password';
+            btn.textContent = inp.type === 'password' ? '👁' : '🙈';
+        }
+    </script>
+</body>
+</html>
