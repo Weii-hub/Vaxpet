@@ -1,5 +1,17 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Schema Namespace="PetVaccinationDBModel.Store" Provider="System.Data.SqlClient" ProviderManifestToken="2012" Alias="Self" xmlns:store="http://schemas.microsoft.com/ado/2007/12/edm/EntityStoreSchemaGenerator" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm/ssdl">
+  <EntityType Name="ACTIVITY_LOGS">
+    <Key>
+      <PropertyRef Name="LogID" />
+    </Key>
+    <Property Name="LogID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+    <Property Name="UserID" Type="int" Nullable="false" />
+    <Property Name="ActionType" Type="nvarchar" MaxLength="50" Nullable="false" />
+    <Property Name="TargetTable" Type="nvarchar" MaxLength="50" />
+    <Property Name="TargetID" Type="int" />
+    <Property Name="Detail" Type="nvarchar" MaxLength="500" />
+    <Property Name="CreatedAt" Type="datetime" Nullable="false" />
+  </EntityType>
   <EntityType Name="PETS">
     <Key>
       <PropertyRef Name="PetID" />
@@ -23,6 +35,8 @@
     <Property Name="ScheduledDate" Type="date" Nullable="false" />
     <Property Name="Status" Type="varchar" MaxLength="20" />
     <Property Name="LastNotifiedAt" Type="datetime" />
+    <Property Name="SequenceNumber" Type="int" />
+    <Property Name="IsRecurring" Type="bit" Nullable="false" />
   </EntityType>
   <EntityType Name="ROLES">
     <Key>
@@ -103,6 +117,13 @@
     <Property Name="LicenseNumber" Type="varchar" MaxLength="50" Nullable="false" />
     <Property Name="ClinicName" Type="nvarchar" MaxLength="150" Nullable="false" />
     <Property Name="ClinicAddress" Type="nvarchar" MaxLength="255" />
+    <Property Name="FullName" Type="nvarchar" MaxLength="255" />
+    <Property Name="AvatarUrl" Type="nvarchar(max)" />
+    <Property Name="Bio" Type="nvarchar(max)" />
+    <Property Name="Address" Type="nvarchar" MaxLength="500" />
+    <Property Name="PhoneNumber" Type="nvarchar" MaxLength="20" />
+    <Property Name="Specialization" Type="nvarchar" MaxLength="255" />
+    <Property Name="UpdatedAt" Type="datetime" />
   </EntityType>
   <Association Name="FK__USER_PROF__UserI__10566F31">
     <End Role="USERS" Type="Self.USERS" Multiplicity="1">
@@ -114,6 +135,18 @@
         <PropertyRef Name="UserID" />
       </Principal>
       <Dependent Role="USER_PROFILES">
+        <PropertyRef Name="UserID" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_ACTIVITY_LOGS_USERS">
+    <End Role="USERS" Type="Self.USERS" Multiplicity="1" />
+    <End Role="ACTIVITY_LOGS" Type="Self.ACTIVITY_LOGS" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="USERS">
+        <PropertyRef Name="UserID" />
+      </Principal>
+      <Dependent Role="ACTIVITY_LOGS">
         <PropertyRef Name="UserID" />
       </Dependent>
     </ReferentialConstraint>
@@ -215,6 +248,7 @@
     </ReferentialConstraint>
   </Association>
   <EntityContainer Name="PetVaccinationDBModelStoreContainer">
+    <EntitySet Name="ACTIVITY_LOGS" EntityType="Self.ACTIVITY_LOGS" Schema="dbo" store:Type="Tables" />
     <EntitySet Name="PETS" EntityType="Self.PETS" Schema="dbo" store:Type="Tables" />
     <EntitySet Name="REMINDERS_SCHEDULE" EntityType="Self.REMINDERS_SCHEDULE" Schema="dbo" store:Type="Tables" />
     <EntitySet Name="ROLES" EntityType="Self.ROLES" Schema="dbo" store:Type="Tables" />
@@ -227,6 +261,10 @@
     <AssociationSet Name="FK__USER_PROF__UserI__10566F31" Association="Self.FK__USER_PROF__UserI__10566F31">
       <End Role="USERS" EntitySet="USERS" />
       <End Role="USER_PROFILES" EntitySet="USER_PROFILES" />
+    </AssociationSet>
+    <AssociationSet Name="FK_ACTIVITY_LOGS_USERS" Association="Self.FK_ACTIVITY_LOGS_USERS">
+      <End Role="USERS" EntitySet="USERS" />
+      <End Role="ACTIVITY_LOGS" EntitySet="ACTIVITY_LOGS" />
     </AssociationSet>
     <AssociationSet Name="FK_LOGS_PETS" Association="Self.FK_LOGS_PETS">
       <End Role="PETS" EntitySet="PETS" />

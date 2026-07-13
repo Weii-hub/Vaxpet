@@ -1,99 +1,134 @@
-﻿@model WebTiemPet.Models.PETS
-@{
-    Layout = "~/Views/Shared/_LayoutDashboard.cshtml";
-    ViewBag.Title = "Hồ sơ y tế: " + Model.PetName;
-    var vaccines = ViewBag.VaccinesList as List<WebTiemPet.Models.VACCINES>;
-}
-<div style="margin-bottom: 20px;">
-    <a href="@Url.Action("ScheduleList", "Vet")" class="vet-link-back" style="text-decoration: none; font-weight: 500; color: var(--accent, #3b82f6);">← Quay lại danh sách quản lý lịch</a>
-</div>
-
-<div class="vet-header-box" style="margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid rgba(0,0,0,0.08);">
-    <p class="vet-page-subtitle" style="margin: 0; font-size: 14px; color: #6b7280;">
-        Loại giống: <strong>@Model.Species</strong> | Mã định danh Microchip: <strong>@(string.IsNullOrEmpty(Model.MicrochipID) ? "Chưa cấp" : Model.MicrochipID)</strong>
-    </p>
-</div>
-
-<div class="vet-form-section" style="background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); margin-bottom: 28px;">
-    <h3 class="vet-section-title" style="margin-top: 0; margin-bottom: 16px; font-size: 16px; font-weight: 600;">Ghi nhận mũi tiêm thực tế vừa hoàn thành</h3>
-
-    @using (Html.BeginForm("AddVaccinationLog", "Vet", FormMethod.Post))
-    {
-        @Html.AntiForgeryToken()
-        <input type="hidden" name="petId" value="@Model.PetID" />
-
-        var linkedSchedule = Model.REMINDERS_SCHEDULE.FirstOrDefault(s => s.Status.Trim().ToUpper() == "PENDING");
-        if (linkedSchedule != null)
-        {
-            <input type="hidden" name="reminderScheduleId" value="@linkedSchedule.ReminderID" />
-            <div class="vet-toast-info" style="background: #eff6ff; color: #1e40af; padding: 12px; border-radius: 6px; margin-bottom: 16px; font-size: 14px;">
-                💡 Mũi tiêm này sẽ tự động đóng lịch hẹn ngày @linkedSchedule.ScheduledDate.ToString("dd/MM/yyyy") và giảm số lịch nhắc của khách.
-            </div>
+﻿@{ Layout = null; }
+@model WebTiemPet.Models.PETS
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Hồ sơ: @Model.PetName</title>
+    <style>
+        body {
+            background: #020617;
+            color: white;
+            font-family: sans-serif;
+            margin: 0;
+            padding: 40px;
+            min-height: 100vh;
         }
 
-        <div class="vet-form-grid">
-            <div class="vet-form-group">
-                <label class="vet-label">Chọn Vaccine sử dụng <span style="color:#ef4444;">*</span></label>
-                <select name="vaccineId" required class="vet-form-control">
-                    <option value="">-- Chọn thuốc tiêm từ kho hệ thống --</option>
-                    @foreach (var v in vaccines)
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .header-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .back-btn {
+            background: #334155;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .card {
+            background: #0f172a;
+            padding: 30px;
+            border-radius: 12px;
+            border: 1px solid #1e293b;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .info-item label {
+            color: #94a3b8;
+            font-size: 12px;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        th {
+            text-align: left;
+            color: #64748b;
+            font-size: 12px;
+            padding: 12px;
+            border-bottom: 1px solid #1e293b;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #1e293b;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header-bar">
+            <h1>Hồ sơ y tế: @Model.PetName</h1>
+            <a href="@Url.Action("SearchPet", "Vet")" class="back-btn">← Quay lại danh sách</a>
+        </div>
+        <!-- Chèn thêm đoạn này để bắt lỗi -->
+        @if (TempData != null)
+        {
+            if (TempData["ErrorMessage"] != null)
+            {
+                <div style="background-color: #ef4444; color: white; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+                    <strong>LỖI LƯU DỮ LIỆU:</strong> @TempData["ErrorMessage"]
+                </div>
+            }
+            if (TempData["SuccessMessage"] != null)
+            {
+                <div style="background-color: #22c55e; color: white; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+                    @TempData["SuccessMessage"]
+                </div>
+            }
+        }
+        <!-- Hết đoạn chèn thêm -->
+        <div class="card">
+            <div class="info-grid">
+                <div class="info-item"><label>Chủ sở hữu</label> @(Model.USERS?.FullName ?? "Chưa có")</div>
+                <div class="info-item"><label>Giống</label> @(Model.Breed ?? "Chưa rõ")</div>
+                <div class="info-item"><label>Microchip</label> @(Model.MicrochipID ?? "Không có")</div>
+            </div>
+
+            <h3>Lịch sử tiêm chủng</h3>
+            <table>
+                <thead><tr><th>Vaccine</th><th>Ngày tiêm</th><th>Số lô</th><th>Ghi chú</th></tr></thead>
+                <tbody>
+                    @if (Model.VACCINATION_LOGS != null && Model.VACCINATION_LOGS.Any())
                     {
-                        <option value="@v.VaccineID">@v.VaccineName - @v.Manufacturer</option>
+                        foreach (var log in Model.VACCINATION_LOGS.OrderByDescending(l => l.InjectionDate))
+                        {
+                            <tr>
+                                <td>@(log.VACCINES != null ? log.VACCINES.VaccineName : "N/A")</td>
+                                <td>@log.InjectionDate.ToString("dd/MM/yyyy")</td>
+                                <td>@log.BatchNumber</td>
+                                <td>@log.ReactionNote</td>
+                            </tr>
+                        }
                     }
-                </select>
-            </div>
-
-            <div class="vet-form-group">
-                <label class="vet-label">Số lô sản xuất (Batch Number) <span style="color:#ef4444;">*</span></label>
-                <input type="text" name="batchNumber" required placeholder="Ví dụ: LOT-2026-VET" class="vet-form-control" />
-            </div>
-
-            <div class="vet-form-group">
-                <label class="vet-label">Ngày thực hiện tiêm phòng</label>
-                <input type="date" name="injectionDate" value="@DateTime.Today.ToString("yyyy-MM-dd")" class="vet-form-control" />
-            </div>
-
-            <div class="vet-form-group">
-                <label class="vet-label">Ghi chú lâm sàng / Phản ứng phụ</label>
-                <input type="text" name="notes" placeholder="Tình trạng sức khỏe, sốt nhẹ sau tiêm..." class="vet-form-control" />
-            </div>
+                    else
+                    {
+                        <tr><td colspan="4" style="text-align:center; color:#64748b;">Chưa có lịch sử tiêm chủng.</td></tr>
+                    }
+                </tbody>
+            </table>
         </div>
-
-        <div style="margin-top: 20px; text-align: right;">
-            <button type="submit" class="vet-btn vet-btn-success">Xác nhận hoàn thành mũi tiêm & Cập nhật sổ y bạ</button>
-        </div>
-    }
-</div>
-
-<div class="vet-history-section" style="background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
-    <h3 class="vet-section-title" style="margin-top: 0; margin-bottom: 16px; font-size: 16px; font-weight: 600;">Nhật ký lịch sử các mũi đã tiêm phòng</h3>
-    <div class="vet-table-responsive">
-        <table class="vet-table">
-            <thead>
-                <tr>
-                    <th>Ngày tiêm chủng</th>
-                    <th>Tên thương mại Vaccine</th>
-                    <th>Số lô thuốc sản xuất</th>
-                    <th>Ghi chú phản ứng lâm sàng</th>
-                </tr>
-            </thead>
-            <tbody>
-                @if (!Model.VACCINATION_LOGS.Any())
-                {
-                    <tr>
-                        <td colspan="4" class="vet-table-empty">Thú cưng này chưa từng thực hiện mũi tiêm chủng nào trong hệ thống.</td>
-                    </tr>
-                }
-                @foreach (var log in Model.VACCINATION_LOGS.OrderByDescending(l => l.InjectionDate))
-                {
-                    <tr>
-                        <td><span class="vet-date-text font-bold">@log.InjectionDate.ToString("dd/MM/yyyy")</span></td>
-                        <td><span class="vet-vaccine-name">@log.VACCINES.VaccineName</span></td>
-                        <td><code class="vet-code">@log.BatchNumber</code></td>
-                        <td><span class="vet-text-muted">@log.ReactionNote</span></td>
-                    </tr>
-                }
-            </tbody>
-        </table>
     </div>
-</div>
+</body>
+</html>

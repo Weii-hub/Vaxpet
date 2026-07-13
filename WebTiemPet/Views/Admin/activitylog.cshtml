@@ -1,0 +1,76 @@
+﻿@model IEnumerable<WebTiemPet.Controllers.ActivityLogViewModel>
+@{
+    ViewBag.Title = "Nhật ký hoạt động";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+<style>
+    .dash-topbar {
+        background-color: #0f172a; /* Cùng tông với nền trang */
+        border-bottom: 1px solid #334155; /* Đường viền tối thay vì trắng/xám sáng */
+        padding: 1rem 2.5rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        color: #f1f5f9; /* Màu chữ sáng */
+    }
+
+        /* Tùy chỉnh thêm để chữ nhìn rõ hơn */
+        .dash-topbar .breadcrumb {
+            color: #94a3b8; /* Màu xám dịu cho đường dẫn */
+            font-size: 0.9rem;
+        }
+
+        .dash-topbar .current-page {
+            color: #ffffff; /* Màu trắng nổi bật cho trang hiện tại */
+            font-weight: 600;
+        }
+</style>
+<div class="stat-card">
+    <h5 class="mb-4">Lịch sử thao tác hệ thống</h5>
+
+    @* Bộ lọc loại hành động *@
+    <form action="@Url.Action("ActivityLog", "Admin")" method="get" class="mb-4">
+        <label for="actionSelect" class="form-label visually-hidden">Chọn hành động</label>
+        <select id="actionSelect" name="actionType" class="form-select form-select-sm" style="width: 200px;">
+            <option value="">Tất cả hành động</option>
+            @foreach (var type in ViewBag.ActionTypes)
+            {
+                <option value="@type" @(Request.QueryString["actionType"] == type ? "selected" : "")>@type</option>
+            }
+        </select>
+    </form>
+
+    <table class="table-custom">
+        <thead>
+            <tr>
+                <th>Thời gian</th>
+                <th>Người thực hiện</th>
+                <th>Hành động</th>
+                <th>Đối tượng</th>
+                <th>Chi tiết</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var log in Model)
+            {
+                <tr>
+                    <td class="text-nowrap text-muted">@log.CreatedAt.ToString("dd/MM/yyyy HH:mm")</td>
+                    <td><strong>@log.PerformedBy</strong></td>
+                    <td><span class="badge bg-light text-dark border">@log.ActionType</span></td>
+                    <td><code>@log.TargetTable (#@log.TargetID)</code></td>
+                    <td class="text-truncate" style="max-width: 300px;">@log.Detail</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+@section Scripts {
+    <script>var selectElement = document.getElementById('actionSelect');
+        if (selectElement) {
+            selectElement.addEventListener('change', function() {
+                // Ép kiểu 'this' về HTMLSelectElement để truy cập thuộc tính .form
+                var select = this;
+                select.form.submit();
+            });
+        }</script>
+}

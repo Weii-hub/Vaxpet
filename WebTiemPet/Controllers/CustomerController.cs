@@ -11,13 +11,10 @@ namespace WebTiemPet.Controllers
     {
         private readonly PetVaccinationDBEntities db = new PetVaccinationDBEntities();
 
-        // Hàm kiểm tra đăng nhập dùng chung cho toàn bộ Controller
         private bool IsLoggedIn() => Session["UserID"] != null;
         private int GetUserID() => Convert.ToInt32(Session["UserID"]);
 
-        // ══════════════════════════════════════════════
-        // 1. GET: /Customer/Dashboard
-        // ══════════════════════════════════════════════
+        // GET: /Customer/Dashboard
         [HttpGet]
         [OutputCache(NoStore = true, Duration = 0, VaryByParam = "*")]
         public ActionResult Dashboard()
@@ -29,22 +26,14 @@ namespace WebTiemPet.Controllers
             var today = DateTime.Today;
             var next30 = today.AddDays(30);
 
-            // ── ĐỒNG BỘ AVATAR LÊN SIDEBAR ──────────────────────────────────
-            // Truy vấn thông tin profile để lấy AvatarUrl nạp vào Session
+            // Đồng bộ thông tin Avatar & Họ tên lên Sidebar
             var userProfile = db.USER_PROFILES.FirstOrDefault(p => p.UserID == userID);
             Session["AvatarUrl"] = userProfile?.AvatarUrl ?? "";
-            // Nếu có tên đầy đủ trong hồ sơ thì đồng bộ luôn hiển thị tên
-            if (userProfile != null && !string.IsNullOrEmpty(userProfile.FullName))
-            {
-                Session["FullName"] = userProfile.FullName;
-            }
-            // ────────────────────────────────────────────────────────────────
+            Session["FullName"] = userProfile?.FullName ?? "Khách hàng";
 
-            // Lấy danh sách thú cưng của người dùng
             var pets = db.PETS.Where(p => p.OwnerID == userID).ToList();
             var petIDs = pets.Select(p => p.PetID).ToList();
 
-            // Đếm chính xác toàn bộ lịch PENDING thực tế hiển thị trên danh sách sắp tới
             var pendingCount = db.REMINDERS_SCHEDULE
                                  .Count(r => petIDs.Contains(r.PetID)
                                           && r.Status.Trim().ToUpper() == "PENDING"
@@ -56,41 +45,14 @@ namespace WebTiemPet.Controllers
                                           && r.Status.Trim().ToUpper() == "PENDING"
                                           && r.ScheduledDate < today);
 
-            var upcomingReminders = db.REMINDERS_SCHEDULE
-                                      .Include("PETS")
-                                      .Include("VACCINES")
-                                      .Where(r => petIDs.Contains(r.PetID)
-                                               && r.Status.Trim().ToUpper() == "PENDING"
-                                               && r.ScheduledDate >= today
-                                               && r.ScheduledDate <= next30)
-                                      .OrderBy(r => r.ScheduledDate)
-                                      .ToList();
-
-            var overdueReminders = db.REMINDERS_SCHEDULE
-                                     .Include("PETS")
-                                     .Include("VACCINES")
-                                     .Where(r => petIDs.Contains(r.PetID)
-                                              && r.Status.Trim().ToUpper() == "PENDING"
-                                              && r.ScheduledDate < today)
-                                     .OrderByDescending(r => r.ScheduledDate)
-                                     .Take(5)
-                                     .ToList();
-
-            // Đổ chuẩn dữ liệu ra giao diện hiển thị
             ViewBag.TotalPets = pets.Count;
             ViewBag.PendingCount = pendingCount;
             ViewBag.OverdueCount = overdueCount;
-            ViewBag.Pets = pets;
-            ViewBag.UpcomingReminders = upcomingReminders;
-            ViewBag.OverdueReminders = overdueReminders;
-            ViewBag.Today = today;
 
-            return View(pets);
+            return View(pets); // Model truyền thẳng danh sách List<PETS> chuẩn
         }
 
-        // ══════════════════════════════════════════════
-        // 2. GET: /Customer/PetList
-        // ══════════════════════════════════════════════
+        // GET: /Customer/PetList
         public ActionResult PetList()
         {
             if (!IsLoggedIn())
@@ -101,9 +63,7 @@ namespace WebTiemPet.Controllers
             return View(pets);
         }
 
-        // ══════════════════════════════════════════════
-        // 3. GET: /Customer/PetCreate
-        // ══════════════════════════════════════════════
+        // GET: /Customer/PetCreate
         public ActionResult PetCreate()
         {
             if (!IsLoggedIn())
@@ -112,9 +72,7 @@ namespace WebTiemPet.Controllers
             return View();
         }
 
-        // ══════════════════════════════════════════════
         // POST: /Customer/PetCreate
-        // ══════════════════════════════════════════════
         [HttpPost]
         [ValidateAntiForgeryToken]
         public ActionResult PetCreate(PETS pet)
@@ -131,7 +89,7 @@ namespace WebTiemPet.Controllers
                 bool isChipExist = db.PETS.Any(p => p.MicrochipID == pet.MicrochipID);
                 if (isChipExist)
                 {
-                    ModelState.AddModelError("MicrochipID", "Mã số Microchip này đã được đăng ký cho một thú cưng khác!");
+                    ModelState.AddModelError("MicrochipID", "Mã số Microchip này đã được đăng ký!");
                 }
             }
 
@@ -140,25 +98,19 @@ namespace WebTiemPet.Controllers
                 pet.OwnerID = GetUserID();
                 db.PETS.Add(pet);
                 db.SaveChanges();
-
                 return RedirectToAction("PetList");
             }
-
             return View(pet);
         }
 
-        // ══════════════════════════════════════════════
-        // 4. GET: /Customer/PetDetail/{id}
-        // ══════════════════════════════════════════════
+        // GET: /Customer/PetDetail/{id}
         public ActionResult PetDetail(int? id)
         {
             if (!IsLoggedIn())
                 return RedirectToAction("Login", "Account");
 
             if (id == null)
-            {
-                return RedirectToAction("Dashboard", "Customer");
-            }
+                return RedirectToAction("Dashboard");
 
             var pet = db.PETS
                 .Include(p => p.VACCINATION_LOGS)
@@ -166,169 +118,121 @@ namespace WebTiemPet.Controllers
                 .FirstOrDefault(p => p.PetID == id);
 
             if (pet == null)
-            {
                 return HttpNotFound();
-            }
 
             if (pet.OwnerID != GetUserID())
-            {
                 return new HttpStatusCodeResult(System.Net.HttpStatusCode.Forbidden);
-            }
 
             return View(pet);
         }
-        [HttpGet]
-        public ActionResult Profile()
-        {
-            // Giả sử bạn lưu UserID của người đăng nhập trong Session khi Login thành công
-            if (Session["UserID"] == null)
-            {
-                return RedirectToAction("Login", "Account");
-            }
 
-            int userId = Convert.ToInt32(Session["UserID"]);
-            var user = db.USERS.Include("USER_PROFILES").FirstOrDefault(u => u.UserID == userId);
-
-            return View(user);
-        }
-
-        // 2. XỬ LÝ CẬP NHẬT HỒ SƠ CHI TIẾT
+        // POST: /Customer/PetDelete/{id}
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult UpdateProfile(string FullName, string PhoneNumber, DateTime? DateOfBirth, string Gender, string Address, string Bio, string AvatarUrl)
+        public ActionResult PetDelete(int id)
         {
             if (!IsLoggedIn())
                 return RedirectToAction("Login", "Account");
 
-            int userId = GetUserID();
-
-            try
+            var pet = db.PETS.Find(id);
+            if (pet != null && pet.OwnerID == GetUserID())
             {
-                // Tìm bản ghi hồ sơ con trong bảng USER_PROFILES
-                var profile = db.USER_PROFILES.FirstOrDefault(p => p.UserID == userId);
+                // Xóa các dữ liệu phụ thuộc trước để tránh lỗi ràng buộc FK
+                var reminders = db.REMINDERS_SCHEDULE.Where(r => r.PetID == id);
+                db.REMINDERS_SCHEDULE.RemoveRange(reminders);
 
-                if (profile == null)
-                {
-                    // Nếu chưa từng có bản ghi hồ sơ, tiến hành tạo mới hoàn toàn (1-1)
-                    profile = new USER_PROFILES
-                    {
-                        UserID = userId,
-                        FullName = FullName,
-                        PhoneNumber = PhoneNumber,
-                        DateOfBirth = DateOfBirth,
-                        Gender = Gender,
-                        Address = Address,
-                        Bio = Bio,
-                        AvatarUrl = AvatarUrl,
-                        UpdatedAt = DateTime.Now
-                    };
-                    db.USER_PROFILES.Add(profile);
-                }
-                else
-                {
-                    // Nếu đã có bản ghi, thực hiện cập nhật đè dữ liệu mới lên
-                    profile.FullName = FullName;
-                    profile.PhoneNumber = PhoneNumber;
-                    profile.DateOfBirth = DateOfBirth;
-                    profile.Gender = Gender;
-                    profile.Address = Address;
-                    profile.Bio = Bio;
-                    profile.AvatarUrl = AvatarUrl;
-                    profile.UpdatedAt = DateTime.Now;
-                }
+                var logs = db.VACCINATION_LOGS.Where(l => l.PetID == id);
+                db.VACCINATION_LOGS.RemoveRange(logs);
 
+                db.PETS.Remove(pet);
                 db.SaveChanges();
-
-                // Cập nhật lại Session ngay lập tức để Sidebar đổi giao diện theo thời gian thực
-                Session["FullName"] = FullName;
-                Session["AvatarUrl"] = AvatarUrl; // Ép session nhận link ảnh mới vừa lưu
-
-                TempData["SuccessMessage"] = "Cập nhật hồ sơ cá nhân thành công!";
             }
-            catch (Exception ex)
+            return RedirectToAction("PetList");
+        }
+        // Thêm các Action này vào trong class CustomerController của bạn
+
+        // GET: /Customer/Profile
+        [HttpGet]
+        public ActionResult Profile()
+        {
+            if (!IsLoggedIn())
+                return RedirectToAction("Login", "Account");
+
+            int userID = GetUserID();
+
+            // Eager loading bảng USER_PROFILES liên kết qua Navigation Property
+            var user = db.USERS.Include(u => u.USER_PROFILES).FirstOrDefault(u => u.UserID == userID);
+            if (user == null)
+                return HttpNotFound();
+
+            return View(user);
+        }
+
+        // POST: /Customer/UpdateProfile
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult UpdateProfile(USER_PROFILES profileInput)
+        {
+            int userId = (int)Session["UserID"];
+            var dbUser = db.USERS.Find(userId);
+            var dbProfile = db.USER_PROFILES.FirstOrDefault(p => p.UserID == userId);
+
+            // 1. Cập nhật thông tin cơ bản vào bảng USERS
+            dbUser.FullName = profileInput.FullName;
+            dbUser.PhoneNumber = profileInput.PhoneNumber;
+
+            // 2. Cập nhật hoặc tạo mới thông tin chi tiết trong USER_PROFILES
+            if (dbProfile == null)
             {
-                TempData["ErrorMessage"] = "Có lỗi xảy ra khi lưu: " + ex.Message;
+                dbProfile = new USER_PROFILES { UserID = userId };
+                db.USER_PROFILES.Add(dbProfile);
             }
+            dbProfile.FullName = profileInput.FullName;
+            dbProfile.PhoneNumber = profileInput.PhoneNumber;
+            dbProfile.Address = profileInput.Address;
+            dbProfile.Bio = profileInput.Bio;
+            dbProfile.DateOfBirth = profileInput.DateOfBirth;
+            dbProfile.Gender = profileInput.Gender;
+            dbProfile.AvatarUrl = profileInput.AvatarUrl;
 
+            db.SaveChanges();
             return RedirectToAction("Profile");
         }
-        // 3. XỬ LÝ THAY ĐỔI MẬT KHẨU
+
+        // POST: /Customer/ChangePassword
         [HttpPost]
         [ValidateAntiForgeryToken]
         public ActionResult ChangePassword(string CurrentPassword, string NewPassword, string ConfirmPassword)
         {
-            if (Session["UserID"] == null) return RedirectToAction("Login", "Account");
-            int userId = Convert.ToInt32(Session["UserID"]);
+            if (!IsLoggedIn())
+                return RedirectToAction("Login", "Account");
 
-            var user = db.USERS.FirstOrDefault(u => u.UserID == userId);
+            int userID = GetUserID();
+            var user = db.USERS.Find(userID);
+
             if (user == null)
-            {
-                TempData["ErrorMessage"] = "Tài khoản không tồn tại.";
-                return RedirectToAction("Profile");
-            }
+                return HttpNotFound();
 
-            // Kiểm tra mật khẩu cũ (Nếu bạn có mã hóa MD5/BCrypt thì bổ sung hàm mã hóa vào đây để so sánh)
+            // Kiểm tra mật khẩu cũ (Giả định so khớp chuỗi trực tiếp hoặc qua hàm Hash tùy cấu trúc hệ thống của bạn)
             if (user.PasswordHash != CurrentPassword)
             {
-                TempData["ErrorMessage"] = "Mật khẩu hiện tại không chính xác!";
+                TempData["PasswordError"] = "Mật khẩu hiện tại không chính xác.";
                 return RedirectToAction("Profile");
             }
 
             if (NewPassword != ConfirmPassword)
             {
-                TempData["ErrorMessage"] = "Xác nhận mật khẩu mới không trùng khớp!";
+                TempData["PasswordError"] = "Xác nhận mật khẩu mới không khớp.";
                 return RedirectToAction("Profile");
             }
 
-            try
-            {
-                user.PasswordHash = NewPassword; // Gán mật khẩu mới
-                db.SaveChanges();
-                TempData["SuccessMessage"] = "Đổi mật khẩu bảo mật thành công!";
-            }
-            catch (Exception ex)
-            {
-                TempData["ErrorMessage"] = "Lỗi đổi mật khẩu: " + ex.Message;
-            }
+            // Cập nhật mật khẩu mới
+            user.PasswordHash = NewPassword;
+            db.Entry(user).State = EntityState.Modified;
+            db.SaveChanges();
 
+            TempData["PasswordSuccess"] = "Thay đổi mật khẩu bảo mật thành công.";
             return RedirectToAction("Profile");
-        }
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public ActionResult PetDelete(int id)
-        {
-            var pet = db.PETS.Find(id);
-            if (pet != null)
-            {
-                db.PETS.Remove(pet);
-                db.SaveChanges();
-            }
-            return RedirectToAction("PetList"); // Hoặc tên Action trả về danh sách thú cưng của bạn
-        }
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public ActionResult PetUpdate(WebTiemPet.Models.PETS updatedPet)
-        {
-            if (ModelState.IsValid)
-            {
-                var pet = db.PETS.Find(updatedPet.PetID);
-                if (pet != null)
-                {
-                    // Cập nhật các thông tin được phép sửa đổi
-                    pet.PetName = updatedPet.PetName;
-                    pet.Species = updatedPet.Species;
-                    pet.Gender = updatedPet.Gender;
-                    pet.Breed = updatedPet.Breed;
-                    pet.DateOfBirth = updatedPet.DateOfBirth;
-                    pet.MicrochipID = updatedPet.MicrochipID;
-
-                    db.SaveChanges();
-                    return RedirectToAction("PetDetail", new { id = pet.PetID });
-                }
-            }
-
-            // Nếu dữ liệu không hợp lệ, tải lại trang chi tiết kèm lỗi
-            return RedirectToAction("PetDetail", new { id = updatedPet.PetID });
         }
         protected override void Dispose(bool disposing)
         {

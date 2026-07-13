@@ -1,130 +1,41 @@
 ﻿@model IEnumerable<WebTiemPet.Models.PETS>
 @{
     ViewBag.Title = "Danh sách thú cưng";
-    Layout = null;
+    Layout = "~/Views/Shared/_CustomerLayout.cshtml";
 }
-
-<link rel="stylesheet" href="~/css/pet-style.css" />
-
-<style>
-    /* CSS Hover sạch sẽ để tránh dính cảnh báo 'this' ngầm định */
-    .pet-back-link {
-        color: #94a3b8;
-        text-decoration: none;
-        font-size: 14px;
-        display: inline-block;
-        transition: color 0.2s ease;
-    }
-
-        .pet-back-link:hover,
-        .pet-back-link:focus {
-            color: #10b981;
-            outline: none;
-        }
-
-    /* Khóa bo góc đồng bộ và cố định độ rộng dòng */
-    .pet-action-group {
-        display: flex;
-        gap: 12px;
-        border-top: 1px solid #334155;
-        padding-top: 16px;
-    }
-
-    .btn-action-delete {
-        background-color: #ef4444;
-        color: #ffffff;
-        border: none;
-        padding: 8px 16px;
-        border-radius: 8px;
-        font-size: 14px;
-        font-weight: 500;
-        cursor: pointer;
-        text-decoration: none;
-        transition: background-color 0.2s;
-        white-space: nowrap;
-    }
-
-        .btn-action-delete:hover {
-            background-color: #dc2626;
-        }
-</style>
-
-<div class="pet-body-bg" style="padding: 24px; min-height: 100vh;">
-
-    <div style="width: 100%; margin-bottom: 16px; text-align: left;">
-        <a href="@Url.Action("Dashboard", "Customer")" class="pet-back-link">
-            ← Quay lại Bảng điều khiển
-        </a>
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+    <div>
+        <h1 style="font-size: 24px; font-weight: 700; color: #fff; margin: 0;">Thú cưng của tôi</h1>
+        <p style="font-size: 14px; color: #94a3b8; margin: 0;">Quản lý danh sách các bé thú cưng của bạn</p>
     </div>
-
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
-        <div>
-            <h1 style="font-size: 24px; font-weight: 700; color: #fff; margin: 0 0 4px 0;">Thú cưng của tôi</h1>
-            <p style="font-size: 14px; color: #94a3b8; margin: 0;">Quản lý danh sách các bé thú cưng của bạn</p>
-        </div>
-        <a href="@Url.Action("PetCreate", "Customer")" class="btn-pet-primary">
-            + Thêm thú cưng mới
-        </a>
-    </div>
-
-    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 24px;">
-        @foreach (var pet in Model)
-        {
-            <div class="pet-card" style="display: flex; flex-direction: column; justify-content: space-between;">
-                <div>
-                    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px;">
-                        <div>
-                            <h3 style="font-size: 18px; font-weight: 700; color: #fff; margin: 0 0 4px 0;">@pet.PetName</h3>
-                            <span class="pet-badge badge-amber">@pet.Species</span>
-                        </div>
-                        <span class="pet-badge @(pet.Gender == "Đực" ? "badge-male" : "badge-female")">
-                            @pet.Gender
-                        </span>
-                    </div>
-
-                    <div style="font-size: 14px; color: #94a3b8; line-height: 1.8; margin-bottom: 20px;">
-                        <div style="display: flex; justify-content: space-between;">
-                            <span>Giống:</span>
-                            <span style="color: #f1f5f9;">@pet.Breed</span>
-                        </div>
-                        <div style="display: flex; justify-content: space-between;">
-                            <span>Ngày sinh:</span>
-                            <span style="color: #f1f5f9;">@pet.DateOfBirth.ToString("dd/MM/yyyy")</span>
-                        </div>
-                        <div style="display: flex; justify-content: space-between;">
-                            <span>Mã chip:</span>
-                            <span style="color: #f1f5f9; font-family: monospace;">
-                                @(string.IsNullOrEmpty(pet.MicrochipID) || pet.MicrochipID.StartsWith("TEMP-") ? "Chưa có" : pet.MicrochipID)
-                            </span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="pet-action-group">
-                    <a href="@Url.Action("PetDetail", "Customer", new { id = pet.PetID })" class="btn-pet-secondary" style="flex: 1; text-align: center; box-sizing: border-box;">
-                        Xem chi tiết
-                    </a>
-
-                    @using (Html.BeginForm("PetDelete", "Customer", new { id = pet.PetID }, FormMethod.Post, new { onsubmit = "return confirmDeletePet();", style = "margin:0;" }))
-                    {
-                        @Html.AntiForgeryToken()
-                        <button type="submit" class="btn-action-delete">
-                            Xóa
-                        </button>
-                    }
-                </div>
-            </div>
-        }
-
-        <a href="@Url.Action("PetCreate", "Customer")" style="border: 2px dashed #334155; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-decoration: none; color: #64748b; min-height: 220px; transition: border-color 0.2s;">
-            <span style="font-size: 28px; margin-bottom: 4px;">+</span>
-            <span style="font-size: 14px;">Thêm thú cưng</span>
-        </a>
-    </div>
+    <a href="@Url.Action("PetCreate", "Customer")" style="background: #0284c7; color: #fff; padding: 10px 16px; border-radius: 8px; text-decoration: none; font-weight: 500;">+ Đăng ký bé mới</a>
 </div>
 
-<script type="text/javascript">
-    function confirmDeletePet() {
-        return confirm("Bạn có chắc chắn muốn xóa thú cưng này khỏi hệ thống? Thao tác này không thể hoàn tác.");
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 24px;">
+    @foreach (var pet in Model)
+    {
+        <div style="background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; justify-content: space-between;">
+            <div>
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px;">
+                    <div>
+                        <h3 style="font-size: 18px; color: #fff; margin: 0 0 4px 0;">@pet.PetName</h3>
+                        <span style="background: #f59e0b; color: #fff; font-size: 12px; padding: 2px 8px; border-radius: 4px;">@pet.Species</span>
+                    </div>
+                    <span style="background: #0284c7; color: #fff; font-size: 12px; padding: 2px 8px; border-radius: 4px;">@pet.Gender</span>
+                </div>
+                <div style="font-size: 14px; color: #94a3b8; line-height: 1.8; margin-bottom: 20px;">
+                    <div style="display: flex; justify-content: space-between;"><span>Giống:</span><span style="color:#fff;">@pet.Breed</span></div>
+                    <div style="display: flex; justify-content: space-between;"><span>Ngày sinh:</span><span style="color:#fff;">@pet.DateOfBirth.ToString("dd/MM/yyyy")</span></div>
+                </div>
+            </div>
+            <div style="display: flex; gap: 12px; border-top: 1px solid #334155; padding-top: 16px;">
+                <a href="@Url.Action("PetDetail", "Customer", new { id = pet.PetID })" style="flex: 1; background: rgba(255,255,255,0.05); color:#fff; text-align:center; padding:8px; border-radius:8px; text-decoration:none; font-size:14px;">Chi tiết</a>
+                @using (Html.BeginForm("PetDelete", "Customer", new { id = pet.PetID }, FormMethod.Post, new { onsubmit = "return confirm('Xóa thú cưng này sẽ xóa toàn bộ lịch nhắc hẹn liên quan?');", style = "margin:0;" }))
+                {
+                    @Html.AntiForgeryToken()
+                    <button type="submit" style="background: #ef4444; color:#fff; border:none; padding:8px 16px; border-radius:8px; cursor:pointer; font-size:14px;">Xóa</button>
+                }
+            </div>
+        </div>
     }
-</script>
+</div>

@@ -8,8 +8,8 @@
             <span class="eyebrow">Sổ tiêm chủng điện tử cho thú cưng</span>
             <h1 class="hero-title">Mỗi mũi tiêm,<br />một trang trong sổ sức khỏe.</h1>
             <p class="hero-sub">
-                PetVax số hóa toàn bộ hành trình tiêm chủng của thú cưng — từ lịch hẹn, mũi tiêm,
-                đến nhắc nhở tự động — để chủ nuôi, bác sĩ thú y và phòng khám luôn đồng bộ.
+                PetVax số hóa toàn bộ hành trình tiêm chủng của thú cưng - từ lịch hẹn, mũi tiêm,
+                đến nhắc nhở tự động - để chủ nuôi, bác sĩ thú y và phòng khám luôn đồng bộ.
             </p>
             <div class="hero-actions">
                 @if (Session["UserID"] != null)
@@ -70,7 +70,7 @@
                     </li>
                 </ul>
                 <div class="vax-stamp">
-                    <span>ĐÃ&nbsp;XÁC&nbsp;NHẬN</span>
+                    <span>ĐÃ XÁC NHẬN</span>
                 </div>
             </div>
         </div>
@@ -79,17 +79,15 @@
 
 <section class="cta-banner">
     <div class="cta-inner">
-        <div>
+        <div class="cta-content">
             <h2>Sẵn sàng số hóa sổ tiêm chủng?</h2>
             <p>Miễn phí cho chủ nuôi cá nhân. Phòng khám có thể liên hệ để tích hợp toàn bộ quy trình.</p>
         </div>
-        @if (Session["UserID"] != null)
-        {
-            @Html.ActionLink("Vào bảng điều khiển", "Dashboard", "Customer", new { area = "Customer" }, new { @class = "btn-primary btn-on-dark" })
-        }
-        else
-        {
-            @Html.ActionLink("Tạo tài khoản ngay", "Register", "Account", new { area = "" }, new { @class = "btn-primary btn-on-dark" })
-        }
+        <div class="cta-actions">
+            @if (Session["UserID"] == null)
+            {
+                @Html.ActionLink("Tạo tài khoản ngay", "Register", "Account", new { area = "" }, new { @class = "btn-cta" })
+            }
+        </div>
     </div>
 </section>

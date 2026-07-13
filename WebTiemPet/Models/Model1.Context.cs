@@ -29,10 +29,11 @@ namespace WebTiemPet.Models
         public virtual DbSet<REMINDERS_SCHEDULE> REMINDERS_SCHEDULE { get; set; }
         public virtual DbSet<ROLES> ROLES { get; set; }
         public virtual DbSet<sysdiagrams> sysdiagrams { get; set; }
+        public virtual DbSet<USER_PROFILES> USER_PROFILES { get; set; }
         public virtual DbSet<USERS> USERS { get; set; }
         public virtual DbSet<VACCINATION_LOGS> VACCINATION_LOGS { get; set; }
         public virtual DbSet<VACCINES> VACCINES { get; set; }
         public virtual DbSet<VET_PROFILES> VET_PROFILES { get; set; }
-        public virtual DbSet<USER_PROFILES> USER_PROFILES { get; set; }
+        public virtual DbSet<ACTIVITY_LOGS> ACTIVITY_LOGS { get; set; }
     }
 }

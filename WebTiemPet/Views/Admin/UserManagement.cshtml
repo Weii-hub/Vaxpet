@@ -4,55 +4,64 @@
     Layout = "~/Views/Shared/_AdminLayout.cshtml";
 }
 
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <div>
-        <h2 class="fw-bold text-dark m-0">Quản lý người dùng</h2>
-        <p class="text-muted m-0">Phân quyền, kiểm soát trạng thái hoạt động bác sĩ và khách hàng.</p>
-    </div>
-    <button class="btn btn-dark btn-sm fw-semibold px-3 py-2">➕ Thêm tài khoản nội bộ</button>
-</div>
+@Html.AntiForgeryToken()
+<style>
+    .dash-topbar {
+        background-color: #0f172a; /* Cùng tông với nền trang */
+        border-bottom: 1px solid #334155; /* Đường viền tối thay vì trắng/xám sáng */
+        padding: 1rem 2.5rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        color: #f1f5f9; /* Màu chữ sáng */
+    }
 
-<div class="custom-table-card">
+        /* Tùy chỉnh thêm để chữ nhìn rõ hơn */
+        .dash-topbar .breadcrumb {
+            color: #94a3b8; /* Màu xám dịu cho đường dẫn */
+            font-size: 0.9rem;
+        }
+
+        .dash-topbar .current-page {
+            color: #ffffff; /* Màu trắng nổi bật cho trang hiện tại */
+            font-weight: 600;
+        }
+</style>
+<div class="stat-card">
+    <h5 class="mb-4">Danh sách tài khoản</h5>
     <div class="table-responsive">
-        <table class="table custom-table m-0 align-middle">
+        <table class="table-custom">
             <thead>
                 <tr>
-                    <th>Mã số</th>
-                    <th>Họ và tên</th>
-                    <th>Thông tin liên hệ</th>
-                    <th>Vai trò (Role)</th>
+                    <th>Họ tên</th>
+                    <th>Email</th>
+                    <th>Quyền</th>
                     <th>Trạng thái</th>
-                    <th class="text-end">Hành động</th>
+                    <th>Thao tác</th>
                 </tr>
             </thead>
             <tbody>
                 @foreach (var user in Model)
                 {
-                    <tr>
-                        <td class="fw-semibold text-secondary">#@user.Id</td>
-                        <td><div class="fw-bold text-dark">@user.FullName</div></td>
+                    <tr id="row-@user.Id">
+                        <td>@user.FullName</td>
+                        <td>@user.Email</td>
                         <td>
-                            <div class="small text-dark">📧 @user.Email</div>
-                            <div class="small text-muted">📞 @user.PhoneNumber</div>
+                            <select class="form-select form-select-sm role-select" data-userid="@user.Id">
+                                @foreach (var role in ViewBag.Roles)
+                                {
+                                    <option value="@role.RoleID" @(user.RoleID == role.RoleID ? "selected" : "")>@role.RoleName</option>
+                                }
+                            </select>
                         </td>
                         <td>
-                            <span class="badge text-dark py-2 px-3 @(user.Role == "Doctor" ? "bg-info-subtle text-info-dark" : "bg-light")">
-                                @(user.Role == "Doctor" ? "🩺 Bác sĩ" : "👤 Khách hàng")
+                            <span class="badge @(user.IsActive ? "bg-success" : "bg-danger")" id="status-@user.Id">
+                                @(user.IsActive ? "ACTIVE" : "INACTIVE")
                             </span>
                         </td>
                         <td>
-                            @if (user.IsActive)
-                            {
-                                <span class="badge-ui success">Đang hoạt động</span>
-                            }
-                            else
-                            {
-                                <span class="badge-ui danger">Bị khóa</span>
-                            }
-                        </td>
-                        <td class="text-end">
-                            <button class="btn btn-sm @(user.IsActive ? "btn-outline-danger" : "btn-outline-success")" style="border-radius: 6px;" onclick="toggleStatus('@user.Id')">
-                                @(user.IsActive ? "🔒 Khóa" : "🔓 Mở")
+                            <button class="btn btn-sm btn-outline-secondary toggle-btn" data-userid="@user.Id">
+                                Đổi trạng thái
                             </button>
                         </td>
                     </tr>
@@ -63,9 +72,5 @@
 </div>
 
 @section Scripts {
-    <script>
-        function toggleStatus(userId) {
-            alert("Đã cập nhật trạng thái hoạt động cho tài khoản: " + userId);
-        }
-    </script>
+    <script src="~/Scripts/overviewrp.js"></script>
 }

@@ -1,0 +1,66 @@
+﻿@model IEnumerable<WebTiemPet.Controllers.PetViewModel>
+@{
+    ViewBag.Title = "Tra cứu thú cưng";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+<style>
+    .dash-topbar {
+        background-color: #0f172a; /* Cùng tông với nền trang */
+        border-bottom: 1px solid #334155; /* Đường viền tối thay vì trắng/xám sáng */
+        padding: 1rem 2.5rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        color: #f1f5f9; /* Màu chữ sáng */
+    }
+
+        /* Tùy chỉnh thêm để chữ nhìn rõ hơn */
+        .dash-topbar .breadcrumb {
+            color: #94a3b8; /* Màu xám dịu cho đường dẫn */
+            font-size: 0.9rem;
+        }
+
+        .dash-topbar .current-page {
+            color: #ffffff; /* Màu trắng nổi bật cho trang hiện tại */
+            font-weight: 600;
+        }
+</style>
+<div class="stat-card">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h5 class="m-0">Tra cứu hồ sơ thú cưng</h5>
+
+        @* Form tìm kiếm gọn gàng *@
+        <form action="@Url.Action("PetManagement", "Admin")" method="get" class="d-flex gap-2">
+            <input type="text" name="keyword" class="form-control form-control-sm"
+                   placeholder="Tên, Microchip hoặc Chủ..." value="@ViewBag.Keyword" style="width: 250px;">
+            <button type="submit" class="btn btn-sm btn-primary">Tìm</button>
+        </form>
+    </div>
+
+    <table class="table-custom">
+        <thead>
+            <tr>
+                <th>Thú cưng</th>
+                <th>Giống</th>
+                <th>Microchip ID</th>
+                <th>Chủ sở hữu</th>
+                <th>Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var pet in Model)
+            {
+                <tr>
+                    <td><strong>@pet.PetName</strong><br><small class="text-muted">@pet.Species</small></td>
+                    <td>@pet.Breed</td>
+                    <td><code>@pet.MicrochipID</code></td>
+                    <td>@pet.OwnerName</td>
+                    <td>
+                        <a href="@Url.Action("PetDetails", "Admin", new { id = pet.PetID })"
+                           class="btn btn-sm btn-outline-primary">Chi tiết</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

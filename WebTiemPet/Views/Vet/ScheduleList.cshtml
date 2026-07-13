@@ -1,94 +1,63 @@
 ﻿@model IEnumerable<WebTiemPet.Models.REMINDERS_SCHEDULE>
 @{
-    Layout = "~/Views/Shared/_LayoutDashboard.cshtml";
-    ViewBag.Title = "Duyệt lịch hẹn tiêm chủng";
-}
-<div class="vet-filter-card" style="margin-bottom: 20px;">
-    @using (Html.BeginForm("ScheduleList", "Vet", FormMethod.Get, new { @class = "vet-filter-form" }))
-    {
-        <div class="vet-input-group">
-            <input type="text" name="searchPetName" value="@ViewBag.SearchPetName" placeholder="Tìm kiếm tên thú cưng..." class="vet-form-control" />
-        </div>
-        <div class="vet-input-group">
-            <select name="statusFilter" class="vet-form-control">
-                <option value="">-- Tất cả lịch cần xử lý --</option>
-                <option value="AWAITING_CONFIRM" @(ViewBag.StatusFilter == "AWAITING_CONFIRM" ? "selected" : "")>Chờ Bác sĩ duyệt</option>
-                <option value="PENDING" @(ViewBag.StatusFilter == "PENDING" ? "selected" : "")>Đã duyệt (Chờ tiêm)</option>
-            </select>
-        </div>
-        <button type="submit" class="vet-btn vet-btn-primary">Lọc dữ liệu</button>
-    }
-</div>
-
-@if (TempData["SuccessMessage"] != null)
-{
-    <div class="vet-alert vet-alert-success">@TempData["SuccessMessage"]</div>
-}
-@if (TempData["ErrorMessage"] != null)
-{
-    <div class="vet-alert vet-alert-danger">@TempData["ErrorMessage"]</div>
+    Layout = "~/Views/Shared/_VetLayout.cshtml";
+    ViewBag.Title = "Lịch hẹn tiêm";
 }
 
-<div class="vet-table-responsive" style="background: #fff; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.05);">
-    <table class="vet-table">
-        <thead>
-            <tr>
-                <th>Thú cưng</th>
-                <th>Loại Vaccine đăng ký</th>
-                <th>Ngày hẹn mong muốn</th>
-                <th>Trạng thái</th>
-                <th class="text-center">Hành động nghiệp vụ</th>
-            </tr>
-        </thead>
-        <tbody>
-            @if (!Model.Any())
-            {
+<div class="page-container">
+    <div class="page-header">
+        <h1>Lịch hẹn chờ tiêm (@DateTime.Now.ToString("dd/MM/yyyy"))</h1>
+    </div>
+
+    <div class="data-table-wrapper">
+        <table class="data-table">
+            <thead>
                 <tr>
-                    <td colspan="5" class="vet-table-empty">Không tìm thấy yêu cầu đặt lịch nào đang chờ xử lý.</td>
+                    <th>Thời gian</th>
+                    <th>Thú cưng</th>
+                    <th>Chủ sở hữu</th>
+                    <th>Vaccine</th>
+                    <th>Trạng thái</th>
+                    <th class="text-right">Thao tác</th>
                 </tr>
-            }
-            @foreach (var item in Model)
-            {
-                <tr>
-                    <td>
-                        <span class="vet-pet-name">@(item.PETS != null ? item.PETS.PetName : "Không rõ")</span>
-                        <span class="vet-pet-badge">@(item.PETS != null ? item.PETS.Species : "")</span>
-                    </td>
-                    <td><span class="vet-vaccine-name">@(item.VACCINES != null ? item.VACCINES.VaccineName : "Không rõ")</span></td>
-                    <td>
-                        <span class="vet-date-text">@item.ScheduledDate.ToString("dd/MM/yyyy")</span>
-                    </td>
-                    <td>
-                        @if (item.Status != null && item.Status.Trim().ToUpper() == "AWAITING_CONFIRM")
-                        {
-                            <span class="vet-badge vet-badge-warning">Chờ duyệt</span>
-                        }
-                        else if (item.Status != null && item.Status.Trim().ToUpper() == "PENDING")
-                        {
-                            <span class="vet-badge vet-badge-info">Đã duyệt (Chờ tiêm)</span>
-                        }
-                        else
-                        {
-                            <span class="vet-badge vet-badge-secondary">@item.Status</span>
-                        }
-                    </td>
-                    <td class="text-center">
-                        <div class="vet-action-group">
-                            @if (item.Status != null && item.Status.Trim().ToUpper() == "AWAITING_CONFIRM")
-                            {
-                                using (Html.BeginForm("ProcessScheduleApproval", "Vet", FormMethod.Post, new { style = "display:inline;" }))
+            </thead>
+            <tbody>
+                @if (Model != null && Model.Any())
+                {
+                    foreach (var item in Model)
+                    {
+                        // Xử lý class badge an toàn
+                        string statusClass = item.Status?.Trim().ToLower() ?? "pending";
+                        <tr>
+                            <td class="font-medium">@item.ScheduledDate.ToString("HH:mm")</td>
+                            <td>@(item.PETS?.PetName ?? "---")</td>
+                            <td>@(item.PETS?.USERS?.FullName ?? "---")</td>
+                            <td>@(item.VACCINES?.VaccineName ?? "Chưa chỉ định")</td>
+                            <td>
+                                <span class="badge badge-@statusClass">@item.Status</span>
+                            </td>
+                            <td class="text-right">
+                                <a href="@Url.Action("VaccinationLog", "Vet", new { id = item.ReminderID })"
+                                   class="btn-action" title="Tiêm chủng cho thú cưng này">Tiêm ngay</a>
+
+                                @if (statusClass == "awaiting_confirm")
                                 {
-                                    @Html.AntiForgeryToken()
-                                    <input type="hidden" name="reminderId" value="@item.ReminderID" />
-                                    <button type="submit" name="actionType" value="APPROVE" class="vet-btn vet-btn-success vet-btn-sm">Duyệt lịch</button>
-                                    <button type="submit" name="actionType" value="REJECT" class="vet-btn vet-btn-danger vet-btn-sm">Từ chối</button>
+                                    <a href="@Url.Action("ApproveSchedule", "Vet", new { id = item.ReminderID })"
+                                       class="btn-link" title="Duyệt lịch hẹn">Duyệt</a>
                                 }
-                            }
-                            <a href="@Url.Action("PetMedicalHistory", "Vet", new { id = item.PetID })" class="vet-btn vet-btn-secondary vet-btn-sm">Hồ sơ bệnh án</a>
-                        </div>
-                    </td>
-                </tr>
-            }
-        </tbody>
-    </table>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="6" style="text-align:center; padding: 40px; color: #64748b;">
+                            Không có lịch hẹn nào hôm nay.
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
 </div>

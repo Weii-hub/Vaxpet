@@ -1,38 +1,155 @@
 ﻿@model IEnumerable<WebTiemPet.Models.PETS>
 @{
-    Layout = "~/Views/Shared/_LayoutDashboard.cshtml";
-    ViewBag.Title = "Tra cứu thông tin thú cưng";
+    ViewBag.Title = "Tra cứu thú cưng";
+    Layout = "~/Views/Shared/_VetLayout.cshtml";
 }
-<div class="vet-search-wrapper" style="margin-bottom: 24px;">
-    @using (Html.BeginForm("SearchPet", "Vet", FormMethod.Get, new { @class = "vet-search-form" }))
-    {
-        <input type="text" name="query" value="@ViewBag.CurrentQuery" placeholder="Nhập tên thú cưng hoặc mã số Microchip..." class="vet-form-control vet-search-input" required />
-        <button type="submit" class="vet-btn vet-btn-primary">Tìm kiếm nhanh</button>
-    }
-</div>
 
-<div class="vet-grid">
-    @if (Model != null)
+<style>
+    .filter-bar {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 16px;
+        flex-wrap: wrap;
+        align-items: center;
+    }
+
+        .filter-bar input[type="text"] {
+            flex: 1;
+            min-width: 240px;
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            padding: 10px 16px;
+            color: white;
+        }
+
+        .filter-bar .search-btn {
+            background: #10b981;
+            color: white;
+            border: none;
+            padding: 0 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+    .species-chip {
+        padding: 8px 16px;
+        border-radius: 20px;
+        border: 1px solid #334155;
+        background: #0f172a;
+        color: #94a3b8;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+        .species-chip.active {
+            background: #10b981;
+            color: #fff;
+            border-color: #10b981;
+        }
+
+        .species-chip:hover:not(.active) {
+            border-color: #10b981;
+            color: #10b981;
+        }
+
+    .pet-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        background: rgba(16,185,129,0.1);
+        margin-right: 10px;
+        flex-shrink: 0;
+    }
+
+    .pet-name-cell {
+        display: flex;
+        align-items: center;
+    }
+
+    .result-count {
+        color: #64748b;
+        font-size: 13px;
+        margin: 4px 0 16px;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 40px;
+        color: #64748b;
+    }
+</style>
+
+<div class="card">
+    <h2>Tra cứu thú cưng</h2>
+
+    <form method="get" class="filter-bar">
+        <input type="hidden" name="species" value="@ViewBag.CurrentSpecies" />
+        <input type="text" name="query" value="@ViewBag.CurrentQuery"
+               placeholder="Tìm theo tên thú cưng, chủ sở hữu hoặc mã microchip..." />
+        <button type="submit" class="search-btn">Tìm kiếm</button>
+    </form>
+
+    <div class="filter-bar">
+        @{ string current = ViewBag.CurrentSpecies; }
+        <a href="@Url.Action("SearchPet", new { query = ViewBag.CurrentQuery, species = "all" })"
+           class="species-chip @(current == "all" ? "active" : "")">Tất cả</a>
+        <a href="@Url.Action("SearchPet", new { query = ViewBag.CurrentQuery, species = "dog" })"
+           class="species-chip @(current == "dog" ? "active" : "")">🐶 Chó</a>
+        <a href="@Url.Action("SearchPet", new { query = ViewBag.CurrentQuery, species = "cat" })"
+           class="species-chip @(current == "cat" ? "active" : "")">🐱 Mèo</a>
+        <a href="@Url.Action("SearchPet", new { query = ViewBag.CurrentQuery, species = "other" })"
+           class="species-chip @(current == "other" ? "active" : "")">🐾 Khác</a>
+    </div>
+
+    <p class="result-count">Tìm thấy @ViewBag.TotalCount thú cưng</p>
+
+    @if (Model.Any())
     {
-        if (!Model.Any() && !string.IsNullOrEmpty(ViewBag.CurrentQuery))
-        {
-            <div class="vet-alert vet-alert-danger" style="grid-column: 1 / -1; width: 100%;">Không tìm thấy thú cưng nào khớp với từ khóa tìm kiếm.</div>
-        }
-        foreach (var pet in Model)
-        {
-            <div class="vet-card">
-                <div class="vet-card-header">
-                    <h4 class="vet-card-title">@pet.PetName</h4>
-                    <span class="vet-pet-badge">@pet.Species</span>
-                </div>
-                <div class="vet-card-body">
-                    <p class="vet-info-row"><strong>Mã Chip:</strong> @(string.IsNullOrEmpty(pet.MicrochipID) ? "Không có" : pet.MicrochipID)</p>
-                    <p class="vet-info-row"><strong>Ngày sinh:</strong> @pet.DateOfBirth.ToString("dd/MM/yyyy")</p>
-                </div>
-                <div class="vet-card-footer">
-                    <a href="@Url.Action("PetMedicalHistory", "Vet", new { id = pet.PetID })" class="vet-btn vet-btn-primary vet-btn-block">Vào sổ tiêm chủng</a>
-                </div>
-            </div>
-        }
+        <table>
+            <thead>
+                <tr>
+                    <th>Thú cưng</th>
+                    <th>Giống</th>
+                    <th>Chủ sở hữu</th>
+                    <th>Mã Microchip</th>
+                    <th>Hành động</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var pet in Model)
+                {
+                    string icon = pet.Species == "Chó" ? "🐶" : (pet.Species == "Mèo" ? "🐱" : "🐾");
+                    <tr>
+                        <td>
+                            <div class="pet-name-cell">
+                                <span class="pet-icon">@icon</span>
+                                <div>
+                                    <div style="font-weight:600;">@pet.PetName</div>
+                                    <div style="font-size:12px;color:#64748b;">@pet.Species</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>@pet.Breed</td>
+                        <td>@(pet.USERS != null ? pet.USERS.FullName : "-")</td>
+                        <td>@pet.MicrochipID</td>
+                        <td>
+                            <a href="@Url.Action("PetMedicalHistory", new { id = pet.PetID })" class="btn-detail">Xem chi tiết</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+    else
+    {
+        <div class="empty-state">Không tìm thấy thú cưng nào phù hợp.</div>
     }
 </div>

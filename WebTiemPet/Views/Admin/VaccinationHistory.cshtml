@@ -1,0 +1,69 @@
+﻿@model IEnumerable<WebTiemPet.Controllers.VaccinationLogViewModel>
+@{
+    ViewBag.Title = "Lịch sử tiêm chủng";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+<style>
+    .dash-topbar {
+        background-color: #0f172a; /* Cùng tông với nền trang */
+        border-bottom: 1px solid #334155; /* Đường viền tối thay vì trắng/xám sáng */
+        padding: 1rem 2.5rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        color: #f1f5f9; /* Màu chữ sáng */
+    }
+
+        /* Tùy chỉnh thêm để chữ nhìn rõ hơn */
+        .dash-topbar .breadcrumb {
+            color: #94a3b8; /* Màu xám dịu cho đường dẫn */
+            font-size: 0.9rem;
+        }
+
+        .dash-topbar .current-page {
+            color: #ffffff; /* Màu trắng nổi bật cho trang hiện tại */
+            font-weight: 600;
+        }
+</style>
+<div class="stat-card">
+    <h5 class="mb-4">Nhật ký tiêm chủng</h5>
+
+    @* Bộ lọc tìm kiếm theo thời gian *@
+    <form action="@Url.Action("VaccinationHistory", "Admin")" method="get" class="row g-3 mb-4 align-items-end">
+        <div class="col-auto">
+            <label class="form-label small">Từ ngày</label>
+            <input type="date" name="fromDate" class="form-control form-control-sm" value="@Request.QueryString["fromDate"]">
+        </div>
+        <div class="col-auto">
+            <label class="form-label small">Đến ngày</label>
+            <input type="date" name="toDate" class="form-control form-control-sm" value="@Request.QueryString["toDate"]">
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-sm btn-primary">Lọc dữ liệu</button>
+        </div>
+    </form>
+
+    <table class="table-custom">
+        <thead>
+            <tr>
+                <th>Thú cưng</th>
+                <th>Vắc-xin</th>
+                <th>Ngày tiêm</th>
+                <th>Bác sĩ</th>
+                <th>Ghi chú</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var v in Model)
+            {
+                <tr>
+                    <td><strong>@v.PetName</strong><br><small class="text-muted">@v.OwnerName</small></td>
+                    <td>@v.VaccineName</td>
+                    <td>@v.InjectionDate.ToString("dd/MM/yyyy")</td>
+                    <td>@v.VetName</td>
+                    <td>@v.ReactionNote</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

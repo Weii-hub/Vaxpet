@@ -198,13 +198,23 @@
         }
 
         .dash-topbar {
-            background: #ffffff;
-            border-bottom: 1px solid #e2e8f0;
+            background-color: #0f172a; /* Cùng tông với nền trang */
+            border-bottom: 1px solid #334155; /* Đường viền tối thay vì trắng/xám sáng */
             padding: 1rem 2.5rem;
             display: flex;
             justify-content: space-between;
             align-items: center;
+            color: #f1f5f9; /* Màu chữ sáng */
         }
+            .dash-topbar .breadcrumb {
+                color: #94a3b8; /* Màu xám dịu cho đường dẫn */
+                font-size: 0.9rem;
+            }
+
+            .dash-topbar .current-page {
+                color: #ffffff; /* Màu trắng nổi bật cho trang hiện tại */
+                font-weight: 600;
+            }
 
         .topbar-breadcrumb {
             font-size: 0.9rem;
@@ -233,18 +243,14 @@
 <body>
     <div class="dash-layout">
 
-        @* ══════════════════════════════════════════
-                     SIDEBAR (ĐỒNG BỘ)
-            ══════════════════════════════════════════ *@
+   
         <aside class="dash-sidebar" id="sidebar">
-
             <a href="@Url.Action("OverviewReport", "Admin")" class="sidebar-logo">
                 <div class="logo-icon">🐾</div>
                 <span class="logo-name">PetCare</span>
             </a>
 
-            @* Khối user profile đồng bộ thiết kế và đường dẫn liên kết tĩnh *@
-            <div class="sidebar-user-link">
+            <a href="@Url.Action("AdminProfile", "Admin")" class="sidebar-user-link">
                 <div class="sidebar-user" style="margin: 0; padding: 12px;">
                     @if (Session["AvatarUrl"] != null && !string.IsNullOrEmpty(Session["AvatarUrl"].ToString()))
                     {
@@ -262,37 +268,41 @@
                         </div>
                     </div>
                 </div>
-            </div>
+            </a>
 
             <nav class="sidebar-nav">
-                <div class="nav-label">Tổng quan</div>
-                <a href="@Url.Action("OverviewReport","Admin")" class="nav-item @(currentAction == "OverviewReport" ? "active" : "")">
-                    <span class="nav-icon">📊</span> Bảng điều khiển
+                <div class="nav-label">Hệ thống</div>
+
+                <a href="@Url.Action("OverviewReport", "Admin")" class="nav-item @(currentAction == "OverviewReport" ? "active" : "")">
+                    <span class="nav-icon">📊</span> Báo cáo tổng quan
                 </a>
 
-                <div class="nav-label">Hệ thống</div>
                 <a href="@Url.Action("UserManagement","Admin")" class="nav-item @(currentAction == "UserManagement" ? "active" : "")">
                     <span class="nav-icon">👥</span> Quản lý người dùng
                 </a>
                 <a href="@Url.Action("VaccineManagement","Admin")" class="nav-item @(currentAction == "VaccineManagement" ? "active" : "")">
                     <span class="nav-icon">💉</span> Quản lý Vắc-xin
                 </a>
+                <a href="@Url.Action("PetManagement","Admin")" class="nav-item @(currentAction == "PetManagement" ? "active" : "")">
+                    <span class="nav-icon">🐾</span> Tra cứu thú cưng
+                </a>
+                <a href="@Url.Action("VaccinationHistory","Admin")" class="nav-item @(currentAction == "VaccinationHistory" ? "active" : "")">
+                    <span class="nav-icon">🗓️</span> Lịch sử tiêm
+                </a>
+                <a href="@Url.Action("ActivityLog","Admin")" class="nav-item @(currentAction == "ActivityLog" ? "active" : "")">
+                    <span class="nav-icon">📜</span> Nhật ký hoạt động
+                </a>
             </nav>
-
             <div class="sidebar-footer">
-                @using (Html.BeginForm("Logout", "Account", FormMethod.Post, new { @class = "logout-form" }))
+                @using (Html.BeginForm("Logout", "Account", FormMethod.Post))
                 {
                     @Html.AntiForgeryToken()
-                    <button type="submit" class="logout-btn">
-                        <span class="nav-icon">⏻</span> Đăng xuất
-                    </button>
+                    <button type="submit" class="logout-btn">⏻ Đăng xuất</button>
                 }
             </div>
         </aside>
 
-        @* ══════════════════════════════════════════
-                     MAIN CONTENT (ĐỒNG BỘ)
-            ══════════════════════════════════════════ *@
+
         <div class="dash-main">
             <header class="dash-topbar">
                 <span class="topbar-breadcrumb">

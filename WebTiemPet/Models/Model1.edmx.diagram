@@ -4,25 +4,27 @@
   <edmx:Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
     <!-- Diagram content (shape and connector positions) -->
     <edmx:Diagrams>
-      <Diagram DiagramId="1ac30ae1f79946c6bf5497df48fb4035" Name="Diagram1" ZoomLevel="93">
-        <EntityTypeShape EntityType="PetVaccinationDBModel.PETS" Width="1.5" PointX="0.75" PointY="0.75" IsExpanded="true" />
-        <EntityTypeShape EntityType="PetVaccinationDBModel.REMINDERS_SCHEDULE" Width="1.5" PointX="3" PointY="5" IsExpanded="true" />
-        <EntityTypeShape EntityType="PetVaccinationDBModel.ROLES" Width="1.5" PointX="1.5" PointY="13.875" IsExpanded="true" />
-        <EntityTypeShape EntityType="PetVaccinationDBModel.sysdiagrams" Width="1.5" PointX="3.75" PointY="8.75" IsExpanded="true" />
-        <EntityTypeShape EntityType="PetVaccinationDBModel.USERS" Width="1.5" PointX="1.5" PointY="9.25" IsExpanded="true" />
-        <EntityTypeShape EntityType="PetVaccinationDBModel.VACCINATION_LOGS" Width="1.5" PointX="6" PointY="4.875" IsExpanded="true" />
-        <EntityTypeShape EntityType="PetVaccinationDBModel.VACCINES" Width="1.5" PointX="0.75" PointY="5" IsExpanded="true" />
-        <EntityTypeShape EntityType="PetVaccinationDBModel.VET_PROFILES" Width="1.5" PointX="3.75" PointY="1.125" IsExpanded="true" />
+      <Diagram DiagramId="1477ce968bde4536acf00a1c71c57497" Name="Diagram1">
+        <EntityTypeShape EntityType="PetVaccinationDBModel.PETS" Width="1.5" PointX="5.25" PointY="4.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="PetVaccinationDBModel.REMINDERS_SCHEDULE" Width="1.5" PointX="7.5" PointY="4.5" IsExpanded="true" />
+        <EntityTypeShape EntityType="PetVaccinationDBModel.ROLES" Width="1.5" PointX="0.75" PointY="9.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="PetVaccinationDBModel.sysdiagrams" Width="1.5" PointX="0.75" PointY="1.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="PetVaccinationDBModel.USER_PROFILES" Width="1.5" PointX="5.25" PointY="8.375" IsExpanded="true" />
+        <EntityTypeShape EntityType="PetVaccinationDBModel.USERS" Width="1.5" PointX="3" PointY="8.625" IsExpanded="true" />
+        <EntityTypeShape EntityType="PetVaccinationDBModel.VACCINATION_LOGS" Width="1.5" PointX="7.5" PointY="8.875" IsExpanded="true" />
+        <EntityTypeShape EntityType="PetVaccinationDBModel.VACCINES" Width="1.5" PointX="5.25" PointY="0.75" IsExpanded="true" />
+        <EntityTypeShape EntityType="PetVaccinationDBModel.VET_PROFILES" Width="1.5" PointX="5.25" PointY="12.375" IsExpanded="true" />
         <AssociationConnector Association="PetVaccinationDBModel.FK_LOGS_PETS" ManuallyRouted="false" />
         <AssociationConnector Association="PetVaccinationDBModel.FK_PETS_USERS" ManuallyRouted="false" />
         <AssociationConnector Association="PetVaccinationDBModel.FK_REMINDERS_PETS" ManuallyRouted="false" />
         <AssociationConnector Association="PetVaccinationDBModel.FK_REMINDERS_VACCINES" ManuallyRouted="false" />
         <AssociationConnector Association="PetVaccinationDBModel.FK_USERS_ROLES" ManuallyRouted="false" />
+        <AssociationConnector Association="PetVaccinationDBModel.FK__USER_PROF__UserI__10566F31" ManuallyRouted="false" />
         <AssociationConnector Association="PetVaccinationDBModel.FK_VET_USERS" ManuallyRouted="false" />
         <AssociationConnector Association="PetVaccinationDBModel.FK_LOGS_VACCINES" ManuallyRouted="false" />
         <AssociationConnector Association="PetVaccinationDBModel.FK_LOGS_VETS" ManuallyRouted="false" />
-        <EntityTypeShape EntityType="PetVaccinationDBModel.USER_PROFILES" Width="1.5" PointX="3.75" PointY="12.25" />
-        <AssociationConnector Association="PetVaccinationDBModel.FK__USER_PROF__UserI__10566F31" />
+        <EntityTypeShape EntityType="PetVaccinationDBModel.ACTIVITY_LOGS" Width="1.5" PointX="5.25" PointY="17.125" />
+        <AssociationConnector Association="PetVaccinationDBModel.FK_ACTIVITY_LOGS_USERS" />
       </Diagram>
     </edmx:Diagrams>
   </edmx:Designer>

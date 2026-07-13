@@ -24,6 +24,8 @@
           <ScalarProperty Name="ScheduledDate" ColumnName="ScheduledDate" />
           <ScalarProperty Name="Status" ColumnName="Status" />
           <ScalarProperty Name="LastNotifiedAt" ColumnName="LastNotifiedAt" />
+          <ScalarProperty Name="SequenceNumber" ColumnName="SequenceNumber" />
+          <ScalarProperty Name="IsRecurring" ColumnName="IsRecurring" />
         </MappingFragment>
       </EntityTypeMapping>
     </EntitySetMapping>
@@ -44,6 +46,23 @@
           <ScalarProperty Name="diagram_id" ColumnName="diagram_id" />
           <ScalarProperty Name="version" ColumnName="version" />
           <ScalarProperty Name="definition" ColumnName="definition" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <EntitySetMapping Name="USER_PROFILES">
+      <EntityTypeMapping TypeName="PetVaccinationDBModel.USER_PROFILES">
+        <MappingFragment StoreEntitySet="USER_PROFILES">
+          <ScalarProperty Name="ID" ColumnName="ID" />
+          <ScalarProperty Name="UserID" ColumnName="UserID" />
+          <ScalarProperty Name="FullName" ColumnName="FullName" />
+          <ScalarProperty Name="AvatarUrl" ColumnName="AvatarUrl" />
+          <ScalarProperty Name="Bio" ColumnName="Bio" />
+          <ScalarProperty Name="Address" ColumnName="Address" />
+          <ScalarProperty Name="PhoneNumber" ColumnName="PhoneNumber" />
+          <ScalarProperty Name="DateOfBirth" ColumnName="DateOfBirth" />
+          <ScalarProperty Name="Gender" ColumnName="Gender" />
+          <ScalarProperty Name="SocialLinks" ColumnName="SocialLinks" />
+          <ScalarProperty Name="UpdatedAt" ColumnName="UpdatedAt" />
         </MappingFragment>
       </EntityTypeMapping>
     </EntitySetMapping>
@@ -94,23 +113,26 @@
           <ScalarProperty Name="LicenseNumber" ColumnName="LicenseNumber" />
           <ScalarProperty Name="ClinicName" ColumnName="ClinicName" />
           <ScalarProperty Name="ClinicAddress" ColumnName="ClinicAddress" />
+          <ScalarProperty Name="FullName" ColumnName="FullName" />
+          <ScalarProperty Name="AvatarUrl" ColumnName="AvatarUrl" />
+          <ScalarProperty Name="Bio" ColumnName="Bio" />
+          <ScalarProperty Name="Address" ColumnName="Address" />
+          <ScalarProperty Name="PhoneNumber" ColumnName="PhoneNumber" />
+          <ScalarProperty Name="Specialization" ColumnName="Specialization" />
+          <ScalarProperty Name="UpdatedAt" ColumnName="UpdatedAt" />
         </MappingFragment>
       </EntityTypeMapping>
     </EntitySetMapping>
-    <EntitySetMapping Name="USER_PROFILES">
-      <EntityTypeMapping TypeName="PetVaccinationDBModel.USER_PROFILES">
-        <MappingFragment StoreEntitySet="USER_PROFILES">
-          <ScalarProperty Name="UpdatedAt" ColumnName="UpdatedAt" />
-          <ScalarProperty Name="SocialLinks" ColumnName="SocialLinks" />
-          <ScalarProperty Name="Gender" ColumnName="Gender" />
-          <ScalarProperty Name="DateOfBirth" ColumnName="DateOfBirth" />
-          <ScalarProperty Name="PhoneNumber" ColumnName="PhoneNumber" />
-          <ScalarProperty Name="Address" ColumnName="Address" />
-          <ScalarProperty Name="Bio" ColumnName="Bio" />
-          <ScalarProperty Name="AvatarUrl" ColumnName="AvatarUrl" />
-          <ScalarProperty Name="FullName" ColumnName="FullName" />
+    <EntitySetMapping Name="ACTIVITY_LOGS">
+      <EntityTypeMapping TypeName="PetVaccinationDBModel.ACTIVITY_LOGS">
+        <MappingFragment StoreEntitySet="ACTIVITY_LOGS">
+          <ScalarProperty Name="CreatedAt" ColumnName="CreatedAt" />
+          <ScalarProperty Name="Detail" ColumnName="Detail" />
+          <ScalarProperty Name="TargetID" ColumnName="TargetID" />
+          <ScalarProperty Name="TargetTable" ColumnName="TargetTable" />
+          <ScalarProperty Name="ActionType" ColumnName="ActionType" />
           <ScalarProperty Name="UserID" ColumnName="UserID" />
-          <ScalarProperty Name="ID" ColumnName="ID" />
+          <ScalarProperty Name="LogID" ColumnName="LogID" />
         </MappingFragment>
       </EntityTypeMapping>
     </EntitySetMapping>

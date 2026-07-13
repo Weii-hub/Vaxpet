@@ -26,6 +26,8 @@
     <Property Name="ScheduledDate" Type="DateTime" Nullable="false" Precision="0" />
     <Property Name="Status" Type="String" MaxLength="20" FixedLength="false" Unicode="false" />
     <Property Name="LastNotifiedAt" Type="DateTime" Precision="3" />
+    <Property Name="SequenceNumber" Type="Int32" />
+    <Property Name="IsRecurring" Type="Boolean" Nullable="false" />
     <NavigationProperty Name="PETS" Relationship="Self.FK_REMINDERS_PETS" FromRole="REMINDERS_SCHEDULE" ToRole="PETS" />
     <NavigationProperty Name="VACCINES" Relationship="Self.FK_REMINDERS_VACCINES" FromRole="REMINDERS_SCHEDULE" ToRole="VACCINES" />
   </EntityType>
@@ -48,6 +50,23 @@
     <Property Name="version" Type="Int32" />
     <Property Name="definition" Type="Binary" MaxLength="Max" FixedLength="false" />
   </EntityType>
+  <EntityType Name="USER_PROFILES">
+    <Key>
+      <PropertyRef Name="ID" />
+    </Key>
+    <Property Name="ID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="UserID" Type="Int32" Nullable="false" />
+    <Property Name="FullName" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
+    <Property Name="AvatarUrl" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
+    <Property Name="Bio" Type="String" MaxLength="500" FixedLength="false" Unicode="true" />
+    <Property Name="Address" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+    <Property Name="PhoneNumber" Type="String" MaxLength="20" FixedLength="false" Unicode="false" />
+    <Property Name="DateOfBirth" Type="DateTime" Precision="0" />
+    <Property Name="Gender" Type="String" MaxLength="20" FixedLength="false" Unicode="true" />
+    <Property Name="SocialLinks" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+    <Property Name="UpdatedAt" Type="DateTime" Precision="3" />
+    <NavigationProperty Name="USERS" Relationship="Self.FK__USER_PROF__UserI__10566F31" FromRole="USER_PROFILES" ToRole="USERS" />
+  </EntityType>
   <EntityType Name="USERS">
     <Key>
       <PropertyRef Name="UserID" />
@@ -62,8 +81,9 @@
     <Property Name="Status" Type="String" MaxLength="20" FixedLength="false" Unicode="false" />
     <NavigationProperty Name="PETS" Relationship="Self.FK_PETS_USERS" FromRole="USERS" ToRole="PETS" />
     <NavigationProperty Name="ROLES" Relationship="Self.FK_USERS_ROLES" FromRole="USERS" ToRole="ROLES" />
+    <NavigationProperty Name="USER_PROFILES" Relationship="Self.FK__USER_PROF__UserI__10566F31" FromRole="USERS" ToRole="USER_PROFILES" />
     <NavigationProperty Name="VET_PROFILES" Relationship="Self.FK_VET_USERS" FromRole="USERS" ToRole="VET_PROFILES" />
-    <NavigationProperty Name="USER_PROFILES" Relationship="PetVaccinationDBModel.FK__USER_PROF__UserI__10566F31" FromRole="USERS" ToRole="USER_PROFILES" />
+    <NavigationProperty Name="ACTIVITY_LOGS" Relationship="PetVaccinationDBModel.FK_ACTIVITY_LOGS_USERS" FromRole="USERS" ToRole="ACTIVITY_LOGS" />
   </EntityType>
   <EntityType Name="VACCINATION_LOGS">
     <Key>
@@ -102,6 +122,13 @@
     <Property Name="LicenseNumber" Type="String" MaxLength="50" FixedLength="false" Unicode="false" Nullable="false" />
     <Property Name="ClinicName" Type="String" MaxLength="150" FixedLength="false" Unicode="true" Nullable="false" />
     <Property Name="ClinicAddress" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+    <Property Name="FullName" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+    <Property Name="AvatarUrl" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+    <Property Name="Bio" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+    <Property Name="Address" Type="String" MaxLength="500" FixedLength="false" Unicode="true" />
+    <Property Name="PhoneNumber" Type="String" MaxLength="20" FixedLength="false" Unicode="true" />
+    <Property Name="Specialization" Type="String" MaxLength="255" FixedLength="false" Unicode="true" />
+    <Property Name="UpdatedAt" Type="DateTime" Precision="3" />
     <NavigationProperty Name="USERS" Relationship="Self.FK_VET_USERS" FromRole="VET_PROFILES" ToRole="USERS" />
     <NavigationProperty Name="VACCINATION_LOGS" Relationship="Self.FK_LOGS_VETS" FromRole="VET_PROFILES" ToRole="VACCINATION_LOGS" />
   </EntityType>
@@ -165,6 +192,20 @@
       </Dependent>
     </ReferentialConstraint>
   </Association>
+  <Association Name="FK__USER_PROF__UserI__10566F31">
+    <End Role="USERS" Type="Self.USERS" Multiplicity="1">
+      <OnDelete Action="Cascade" />
+    </End>
+    <End Role="USER_PROFILES" Type="Self.USER_PROFILES" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="USERS">
+        <PropertyRef Name="UserID" />
+      </Principal>
+      <Dependent Role="USER_PROFILES">
+        <PropertyRef Name="UserID" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
   <Association Name="FK_VET_USERS">
     <End Role="USERS" Type="Self.USERS" Multiplicity="1" />
     <End Role="VET_PROFILES" Type="Self.VET_PROFILES" Multiplicity="*" />
@@ -206,6 +247,7 @@
     <EntitySet Name="REMINDERS_SCHEDULE" EntityType="Self.REMINDERS_SCHEDULE" />
     <EntitySet Name="ROLES" EntityType="Self.ROLES" />
     <EntitySet Name="sysdiagrams" EntityType="Self.sysdiagrams" />
+    <EntitySet Name="USER_PROFILES" EntityType="Self.USER_PROFILES" />
     <EntitySet Name="USERS" EntityType="Self.USERS" />
     <EntitySet Name="VACCINATION_LOGS" EntityType="Self.VACCINATION_LOGS" />
     <EntitySet Name="VACCINES" EntityType="Self.VACCINES" />
@@ -230,6 +272,10 @@
       <End Role="ROLES" EntitySet="ROLES" />
       <End Role="USERS" EntitySet="USERS" />
     </AssociationSet>
+    <AssociationSet Name="FK__USER_PROF__UserI__10566F31" Association="Self.FK__USER_PROF__UserI__10566F31">
+      <End Role="USERS" EntitySet="USERS" />
+      <End Role="USER_PROFILES" EntitySet="USER_PROFILES" />
+    </AssociationSet>
     <AssociationSet Name="FK_VET_USERS" Association="Self.FK_VET_USERS">
       <End Role="USERS" EntitySet="USERS" />
       <End Role="VET_PROFILES" EntitySet="VET_PROFILES" />
@@ -242,39 +288,33 @@
       <End Role="VET_PROFILES" EntitySet="VET_PROFILES" />
       <End Role="VACCINATION_LOGS" EntitySet="VACCINATION_LOGS" />
     </AssociationSet>
-    <EntitySet Name="USER_PROFILES" EntityType="PetVaccinationDBModel.USER_PROFILES" />
-    <AssociationSet Name="FK__USER_PROF__UserI__10566F31" Association="PetVaccinationDBModel.FK__USER_PROF__UserI__10566F31">
+    <EntitySet Name="ACTIVITY_LOGS" EntityType="PetVaccinationDBModel.ACTIVITY_LOGS" />
+    <AssociationSet Name="FK_ACTIVITY_LOGS_USERS" Association="PetVaccinationDBModel.FK_ACTIVITY_LOGS_USERS">
       <End Role="USERS" EntitySet="USERS" />
-      <End Role="USER_PROFILES" EntitySet="USER_PROFILES" />
+      <End Role="ACTIVITY_LOGS" EntitySet="ACTIVITY_LOGS" />
     </AssociationSet>
   </EntityContainer>
-  <EntityType Name="USER_PROFILES">
+  <EntityType Name="ACTIVITY_LOGS">
     <Key>
-      <PropertyRef Name="ID" />
+      <PropertyRef Name="LogID" />
     </Key>
-    <Property Name="ID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+    <Property Name="LogID" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
     <Property Name="UserID" Type="Int32" Nullable="false" />
-    <Property Name="FullName" Type="String" MaxLength="100" FixedLength="false" Unicode="true" />
-    <Property Name="AvatarUrl" Type="String" MaxLength="Max" FixedLength="false" Unicode="false" />
-    <Property Name="Bio" Type="String" MaxLength="500" FixedLength="false" Unicode="true" />
-    <Property Name="Address" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
-    <Property Name="PhoneNumber" Type="String" MaxLength="20" FixedLength="false" Unicode="false" />
-    <Property Name="DateOfBirth" Type="DateTime" Precision="0" />
-    <Property Name="Gender" Type="String" MaxLength="20" FixedLength="false" Unicode="true" />
-    <Property Name="SocialLinks" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
-    <Property Name="UpdatedAt" Type="DateTime" Precision="3" />
-    <NavigationProperty Name="USERS" Relationship="PetVaccinationDBModel.FK__USER_PROF__UserI__10566F31" FromRole="USER_PROFILES" ToRole="USERS" />
+    <Property Name="ActionType" Type="String" Nullable="false" MaxLength="50" FixedLength="false" Unicode="true" />
+    <Property Name="TargetTable" Type="String" MaxLength="50" FixedLength="false" Unicode="true" />
+    <Property Name="TargetID" Type="Int32" />
+    <Property Name="Detail" Type="String" MaxLength="500" FixedLength="false" Unicode="true" />
+    <Property Name="CreatedAt" Type="DateTime" Nullable="false" Precision="3" />
+    <NavigationProperty Name="USERS" Relationship="PetVaccinationDBModel.FK_ACTIVITY_LOGS_USERS" FromRole="ACTIVITY_LOGS" ToRole="USERS" />
   </EntityType>
-  <Association Name="FK__USER_PROF__UserI__10566F31">
-    <End Type="PetVaccinationDBModel.USERS" Role="USERS" Multiplicity="1">
-      <OnDelete Action="Cascade" />
-    </End>
-    <End Type="PetVaccinationDBModel.USER_PROFILES" Role="USER_PROFILES" Multiplicity="*" />
+  <Association Name="FK_ACTIVITY_LOGS_USERS">
+    <End Type="PetVaccinationDBModel.USERS" Role="USERS" Multiplicity="1" />
+    <End Type="PetVaccinationDBModel.ACTIVITY_LOGS" Role="ACTIVITY_LOGS" Multiplicity="*" />
     <ReferentialConstraint>
       <Principal Role="USERS">
         <PropertyRef Name="UserID" />
       </Principal>
-      <Dependent Role="USER_PROFILES">
+      <Dependent Role="ACTIVITY_LOGS">
         <PropertyRef Name="UserID" />
       </Dependent>
     </ReferentialConstraint>

@@ -9,6 +9,28 @@
     <link href="~/css/site-index.css" rel="stylesheet" type="text/css" />
     @Scripts.Render("~/bundles/modernizr")
     @RenderSection("styles", required: false)
+    <style>
+        /* CSS Khắc phục khoảng trống ma và đồng bộ nền tối gãy */
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #0d1e18 !important; /* Đồng bộ nền xanh đậm của Hero tránh lộ khoảng trắng */
+            color: #ffffff;
+        }
+
+        .body-content {
+            min-height: calc(100vh - 160px);
+            padding-bottom: 40px;
+        }
+        /* Ngăn chặn dropdown bị vỡ dòng text */
+        .dropdown-item {
+            white-space: nowrap;
+        }
+    </style>
 </head>
 <body>
 
@@ -28,15 +50,12 @@
 
                 <div class="nav-collapse" id="navCollapse">
                     <ul class="navbar-nav">
-
-                        @* ================= MENU CHUNG (ai cũng thấy) ================= *@
                         <li class="nav-item">
                             @Html.ActionLink("Trang chủ", "Index", "Home", new { area = "" }, new { @class = "nav-link" })
                         </li>
 
                         @if (Request.IsAuthenticated)
                         {
-                            @* ================= ADMIN MENU ================= *@
                             if (User.IsInRole("Admin"))
                             {
                                 <li class="nav-item dropdown">
@@ -51,7 +70,6 @@
                                 </li>
                             }
 
-                            @* ================= VET (BÁC SĨ) MENU ================= *@
                             if (User.IsInRole("Vet"))
                             {
                                 <li class="nav-item dropdown">
@@ -66,7 +84,6 @@
                                 </li>
                             }
 
-                            @* ================= CUSTOMER (CHỦ NUÔI) MENU ================= *@
                             if (User.IsInRole("Customer"))
                             {
                                 <li class="nav-item dropdown">
@@ -81,7 +98,7 @@
                                 </li>
                             }
                         }
-                            
+
                         <li class="nav-item">
                             @Html.ActionLink("Giới thiệu", "About", "Home", new { area = "" }, new { @class = "nav-link" })
                         </li>
@@ -90,62 +107,62 @@
                         </li>
                     </ul>
 
-                    @* ================= KHU VỰC ĐĂNG NHẬP / ĐĂNG XUẤT ================= *@
-                <ul class="navbar-nav navbar-nav-end">
-                    @if (Session["UserID"] != null)
-                    {
-                        <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle user-profile-toggle" href="#" data-dropdown="userDropdown" style="display: flex; align-items: center; gap: 8px;">
-                                <span class="user-avatar" style="background: #10b981; color: white; width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; font-weight: bold; font-size: 13px;">
-                                    @(Session["FullName"] != null ? Session["FullName"].ToString().Substring(0, 1).ToUpper() : "U")
-                                </span>
-                                <span>Xin chào, <strong>@Session["FullName"]</strong></span>
-                                <span class="caret"></span>
-                            </a>
-                            <ul class="dropdown-menu" id="userDropdown">
-                                @{
-                                    string currentRole = Session["RoleName"]?.ToString().Trim().ToLower();
-                                    if (currentRole == "admin")
-                                    {
-                                        <li>@Html.ActionLink("Quản trị hệ thống", "OverviewReport", "Admin", new { area = "Admin" }, new { @class = "dropdown-item" })</li>
+                    <!-- ================= KHU VỰC ĐĂNG NHẬP / ĐĂNG XUẤT ================= -->
+                    <ul class="navbar-nav navbar-nav-end">
+                        @if (Session["UserID"] != null)
+                        {
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle user-profile-toggle" href="#" data-dropdown="userDropdown" style="display: flex; align-items: center; gap: 8px;">
+                                    <span class="user-avatar" style="background: #10b981; color: white; width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; font-weight: bold; font-size: 13px;">
+                                        @(Session["FullName"] != null ? Session["FullName"].ToString().Substring(0, 1).ToUpper() : "U")
+                                    </span>
+                                    <span>Xin chào, <strong>@Session["FullName"]</strong></span>
+                                    <span class="caret"></span>
+                                </a>
+                                <ul class="dropdown-menu" id="userDropdown">
+                                    @{
+                                        string currentRole = Session["RoleName"]?.ToString().Trim().ToLower();
+                                        if (currentRole == "admin")
+                                        {
+                                            <li>@Html.ActionLink("Quản trị hệ thống", "OverviewReport", "Admin", new { area = "Admin" }, new { @class = "dropdown-item" })</li>
+                                        }
+                                        else if (currentRole == "veterinarian" || currentRole == "vet")
+                                        {
+                                            <li>@Html.ActionLink("Lịch khám hôm nay", "ScheduleList", "Vet", new { area = "Vet" }, new { @class = "dropdown-item" })</li>
+                                        }
+                                        else
+                                        {
+                                            <li>@Html.ActionLink("Bảng điều khiển", "Dashboard", "Customer", new { area = "Customer" }, new { @class = "dropdown-item" })</li>
+                                        }
                                     }
-                                    else if (currentRole == "veterinarian" || currentRole == "vet")
-                                    {
-                                        <li>@Html.ActionLink("Lịch khám hôm nay", "ScheduleList", "Vet", new { area = "Vet" }, new { @class = "dropdown-item" })</li>
-                                    }
-                                    else
-                                    {
-                                        <li>@Html.ActionLink("Bảng điều khiển", "Dashboard", "Customer", new { area = "Customer" }, new { @class = "dropdown-item" })</li>
-                                    }
-                                }
-                                <li><hr class="dropdown-divider" style="margin: 4px 0; border-top: 1px solid #334155;" /></li>
-                                <li>
-                                    @using (Html.BeginForm("Logout", "Account", FormMethod.Post, new { id = "logoutForm" }))
-                                    {
-                                        @Html.AntiForgeryToken()
-                                        <a href="javascript:document.getElementById('logoutForm').submit()" class="dropdown-item" style="color: #ef4444;">Đăng xuất</a>
-                                    }
-                                </li>
-                            </ul>
-                        </li>
-                    }
-                    else
-                    {
-                        <li class="nav-item">
-                            @Html.ActionLink("Đăng nhập", "Login", "Account", new { area = "" }, new { @class = "nav-link" })
-                        </li>
-                        <li class="nav-item">
-                            @Html.ActionLink("Đăng ký", "Register", "Account", new { area = "" }, new { @class = "nav-link nav-link-btn" })
-                        </li>
-                    }
-                </ul>
+                                    <li><hr class="dropdown-divider" style="margin: 4px 0; border-top: 1px solid #334155;" /></li>
+                                    <li>
+                                        @using (Html.BeginForm("Logout", "Account", FormMethod.Post, new { id = "logoutForm" }))
+                                        {
+                                            @Html.AntiForgeryToken()
+                                            <a href="javascript:document.getElementById('logoutForm').submit()" class="dropdown-item" style="color: #ef4444;">Đăng xuất</a>
+                                        }
+                                    </li>
+                                </ul>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item">
+                                @Html.ActionLink("Đăng nhập", "Login", "Account", new { area = "" }, new { @class = "nav-link" })
+                            </li>
+                            <li class="nav-item">
+                                @Html.ActionLink("Đăng ký", "Register", "Account", new { area = "" }, new { @class = "nav-link nav-link-btn" })
+                            </li>
+                        }
+                    </ul>
                 </div>
             </div>
         </nav>
     </header>
 
     <!-- ===================== BODY ===================== -->
-    <main class="container body-content">
+    <main class="body-content">
         @if (IsSectionDefined("Breadcrumb"))
         {
             @RenderSection("Breadcrumb", required: false)
@@ -175,7 +192,7 @@
             <div class="row">
                 <div class="col-md-4">
                     <h5>🐾 PetVax System</h5>
-                    <p>Hệ thống Quản lý Tiêm chủng Thú y — chăm sóc sức khỏe cho thú cưng của bạn.</p>
+                    <p>Hệ thống Quản lý Tiêm chủng Thú y - chăm sóc sức khỏe cho thú cưng của bạn.</p>
                 </div>
                 <div class="col-md-4">
                     <h5>Liên kết nhanh</h5>
@@ -190,7 +207,7 @@
                     <p>Email: support@petvax.vn<br />Hotline: 1900 1234</p>
                 </div>
             </div>
-            <hr />
+            <hr style="border-top: 1px solid #334155; margin: 20px 0;" />
             <p class="text-center mb-0">&copy; @DateTime.Now.Year - PetVax System. All rights reserved.</p>
         </div>
     </footer>
@@ -213,7 +230,6 @@
                 });
             }
 
-            // Dropdown (click to open, click outside to close)
             var dropdownToggles = document.querySelectorAll('.dropdown-toggle');
             for (var i = 0; i < dropdownToggles.length; i++) {
                 (function (link) {
@@ -240,33 +256,29 @@
 
             document.addEventListener('click', function (e) {
                 if (!navbar) { return; }
-
                 var target = e.target;
                 if (!(target instanceof Node) || !navbar.contains(target)) {
                     var openMenus = document.querySelectorAll('.dropdown-menu.open');
                     for (var k = 0; k < openMenus.length; k++) {
                         openMenus[k].classList.remove('open');
                     }
-
                     var collapseEl2 = collapse;
                     var togglerEl2 = toggler;
                     if (collapseEl2) { collapseEl2.classList.remove('open'); }
                     if (togglerEl2) { togglerEl2.setAttribute('aria-expanded', 'false'); }
                 }
             });
-})();
-window.addEventListener('pageshow', function (event) {
-    // event.persisted = true có nghĩa là trang web này vừa được lôi ra từ bộ nhớ đệm (Cache nút Back)
-    var historyTraversal = event.persisted ||
-        (typeof window.performance != "undefined" &&
-            window.performance.navigation.type === 2);
-    if (historyTraversal) {
-        // Ép buộc trang web phải reload tải lại hoàn toàn dữ liệu mới từ Server
-        window.location.reload();
-    }
-});
-    </script>
+        })();
 
+        window.addEventListener('pageshow', function (event) {
+            var historyTraversal = event.persisted ||
+                (typeof window.performance != "undefined" &&
+                    window.performance.navigation.type === 2);
+            if (historyTraversal) {
+                window.location.reload();
+            }
+        });
+    </script>
     @RenderSection("scripts", required: false)
 </body>
 </html>

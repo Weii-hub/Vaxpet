@@ -1,88 +1,56 @@
 ﻿@model WebTiemPet.Models.PETS
 @{
     ViewBag.Title = "Thêm thú cưng mới";
-    Layout = null; /* Khóa Layout để giữ nguyên nền tối, xóa vệt trắng */
+    Layout = "~/Views/Shared/_CustomerLayout.cshtml";
 }
-<link rel="stylesheet" href="~/css/pet-style.css" />
 
-<style>
-    /* Xử lý hiệu ứng hover/focus bằng CSS thuần để loại bỏ hoàn toàn thuộc tính onmouseover/onmouseout */
-    .pet-back-link {
-        color: #94a3b8;
-        text-decoration: none;
-        font-size: 14px;
-        display: inline-block;
-        transition: color 0.2s ease;
+<div style="max-width: 650px; margin: 0 auto; background: #1e293b; padding: 24px; border-radius: 12px; border: 1px solid #334155;">
+    <h2 style="color: #fff; font-size: 20px; margin-bottom: 6px;">Thêm thú cưng mới</h2>
+    <p style="color: #94a3b8; font-size: 14px; margin-bottom: 24px;">Điền thông tin chính xác của bé để tạo hồ sơ quản lý sức khỏe.</p>
+
+    @using (Html.BeginForm("PetCreate", "Customer", FormMethod.Post))
+    {
+        @Html.AntiForgeryToken()
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;">
+            <div>
+                <label style="display: block; color: #94a3b8; margin-bottom: 6px; font-size: 14px;">Tên thú cưng *</label>
+                <input type="text" name="PetName" required style="width:100%; background:#0f172a; border:1px solid #334155; color:#fff; padding:10px; border-radius:8px;" />
+            </div>
+            <div>
+                <label style="display: block; color: #94a3b8; margin-bottom: 6px; font-size: 14px;">Chủng loài *</label>
+                <select name="Species" required style="width:100%; background:#0f172a; border:1px solid #334155; color:#fff; padding:10px; border-radius:8px;">
+                    <option value="Chó">Chó</option>
+                    <option value="Mèo">Mèo</option>
+                    <option value="Khác">Khác</option>
+                </select>
+            </div>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;">
+            <div>
+                <label style="display: block; color: #94a3b8; margin-bottom: 6px; font-size: 14px;">Giống loài</label>
+                <input type="text" name="Breed" style="width:100%; background:#0f172a; border:1px solid #334155; color:#fff; padding:10px; border-radius:8px;" placeholder="Ví dụ: Poodle..." />
+            </div>
+            <div>
+                <label style="display: block; color: #94a3b8; margin-bottom: 6px; font-size: 14px;">Giới tính</label>
+                <select name="Gender" style="width:100%; background:#0f172a; border:1px solid #334155; color:#fff; padding:10px; border-radius:8px;">
+                    <option value="Đực">Đực</option>
+                    <option value="Cái">Cái</option>
+                </select>
+            </div>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px;">
+            <div>
+                <label style="display: block; color: #94a3b8; margin-bottom: 6px; font-size: 14px;">Ngày sinh *</label>
+                <input type="date" name="DateOfBirth" required style="width:100%; background:#0f172a; border:1px solid #334155; color:#fff; padding:10px; border-radius:8px;" />
+            </div>
+            <div>
+                <label style="display: block; color: #94a3b8; margin-bottom: 6px; font-size: 14px;">Mã số Microchip (Nếu có)</label>
+                <input type="text" name="MicrochipID" style="width:100%; background:#0f172a; border:1px solid #334155; color:#fff; padding:10px; border-radius:8px;" />
+            </div>
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 12px; border-top: 1px solid #334155; padding-top: 16px;">
+            <a href="@Url.Action("PetList", "Customer")" style="background: transparent; color: #94a3b8; border: 1px solid #334155; padding: 10px 16px; border-radius: 8px; text-decoration: none; font-size: 14px;">Hủy bỏ</a>
+            <button type="submit" style="background: #0284c7; color: white; border: none; padding: 10px 16px; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 500;">Lưu hồ sơ</button>
+        </div>
     }
-
-        .pet-back-link:hover,
-        .pet-back-link:focus {
-            color: #10b981;
-            outline: none;
-        }
-</style>
-
-<div class="pet-body-bg" style="padding: 40px 24px; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center;">
-
-    <div style="width: 100%; max-width: 650px; margin-bottom: 12px; text-align: left;">
-        <a href="@Url.Action("Dashboard", "Customer")" class="pet-back-link">
-            ← Quay lại Bảng điều khiển
-        </a>
-    </div>
-
-    <div class="pet-card" style="width: 100%; max-width: 650px;">
-        <h2 style="font-size: 20px; font-weight: 700; color: #fff; margin: 0 0 6px 0;">Thêm thú cưng mới</h2>
-        <p style="font-size: 14px; color: #94a3b8; margin-bottom: 24px;">Điền thông tin chính xác của bé để tạo hồ sơ quản lý sức khỏe.</p>
-
-        @using (Html.BeginForm("PetCreate", "Customer", FormMethod.Post))
-        {
-            @Html.AntiForgeryToken()
-
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
-                <div class="pet-form-group">
-                    <label class="pet-label">Tên thú cưng *</label>
-                    <input type="text" name="PetName" required class="pet-input" placeholder="Ví dụ: Cậu Vàng" />
-                </div>
-                <div class="pet-form-group">
-                    <label class="pet-label">Chủng loài *</label>
-                    <select name="Species" required class="pet-input">
-                        <option value="Chó">Chó</option>
-                        <option value="Mèo">Mèo</option>
-                        <option value="Khác">Khác</option>
-                    </select>
-                </div>
-            </div>
-
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
-                <div class="pet-form-group">
-                    <label class="pet-label">Giống loài</label>
-                    <input type="text" name="Breed" class="pet-input" placeholder="Ví dụ: Poodle..." />
-                </div>
-                <div class="pet-form-group">
-                    <label class="pet-label">Giới tính</label>
-                    <select name="Gender" class="pet-input">
-                        <option value="Đực">Đực</option>
-                        <option value="Cái">Cái</option>
-                    </select>
-                </div>
-            </div>
-
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
-                <div class="pet-form-group">
-                    <label class="pet-label">Ngày sinh *</label>
-                    <input type="date" name="DateOfBirth" required class="pet-input" />
-                </div>
-                <div class="pet-form-group">
-                    <label class="pet-label">Mã số Microchip (Nếu có)</label>
-                    <input type="text" name="MicrochipID" class="pet-input" placeholder="Nhập chuỗi số định danh" />
-                    @Html.ValidationMessageFor(model => model.MicrochipID, "", new { @style = "color: #ef4444; font-size: 12px; margin-top: 4px; display: block;" })
-                </div>
-            </div>
-
-            <div style="display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px; padding-top: 16px; border-top: 1px solid #1e293b;">
-                <a href="@Url.Action("PetList", "Customer")" class="btn-pet-secondary">Hủy bỏ</a>
-                <button type="submit" class="btn-pet-primary">Lưu hồ sơ</button>
-            </div>
-        }
-    </div>
 </div>

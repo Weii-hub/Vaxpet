@@ -1,0 +1,59 @@
+﻿@model WebTiemPet.Controllers.UserViewModel
+@{
+    ViewBag.Title = "Thông tin cá nhân";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+<style>
+    .dash-topbar {
+        background-color: #0f172a; /* Cùng tông với nền trang */
+        border-bottom: 1px solid #334155; /* Đường viền tối thay vì trắng/xám sáng */
+        padding: 1rem 2.5rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        color: #f1f5f9; /* Màu chữ sáng */
+    }
+
+        /* Tùy chỉnh thêm để chữ nhìn rõ hơn */
+        .dash-topbar .breadcrumb {
+            color: #94a3b8; /* Màu xám dịu cho đường dẫn */
+            font-size: 0.9rem;
+        }
+
+        .dash-topbar .current-page {
+            color: #ffffff; /* Màu trắng nổi bật cho trang hiện tại */
+            font-weight: 600;
+        }
+</style>
+<div class="row">
+    @* Cột Thông tin cá nhân *@
+    <div class="col-md-6">
+        <div class="stat-card">
+            <h5>Thông tin quản trị viên</h5>
+            <hr>
+            <p><strong>Họ tên:</strong> @Model.FullName</p>
+            <p><strong>Email:</strong> @Model.Email</p>
+            <p><strong>Quyền hạn:</strong> <span class="badge bg-primary">@Model.Role</span></p>
+        </div>
+    </div>
+
+    @* Cột Đổi mật khẩu *@
+    <div class="col-md-6">
+        <div class="stat-card">
+            <h5>Đổi mật khẩu</h5>
+            <hr>
+            <form action="@Url.Action("ChangePassword", "Admin")" method="post">
+                @Html.AntiForgeryToken()
+                <div class="mb-3">
+                    <label class="form-label small">Mật khẩu cũ</label>
+                    <input type="password" name="oldPassword" class="form-control" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small">Mật khẩu mới</label>
+                    <input type="password" name="newPassword" class="form-control" required>
+                </div>
+                <button type="submit" class="btn btn-outline-danger w-100">Cập nhật mật khẩu</button>
+            </form>
+        </div>
+    </div>
+</div>

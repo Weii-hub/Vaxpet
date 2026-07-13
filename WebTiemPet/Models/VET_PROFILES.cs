@@ -25,6 +25,13 @@ namespace WebTiemPet.Models
         public string LicenseNumber { get; set; }
         public string ClinicName { get; set; }
         public string ClinicAddress { get; set; }
+        public string FullName { get; set; }
+        public string AvatarUrl { get; set; }
+        public string Bio { get; set; }
+        public string Address { get; set; }
+        public string PhoneNumber { get; set; }
+        public string Specialization { get; set; }
+        public Nullable<System.DateTime> UpdatedAt { get; set; }
     
         public virtual USERS USERS { get; set; }
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]

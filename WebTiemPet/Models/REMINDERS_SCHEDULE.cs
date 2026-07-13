@@ -20,6 +20,8 @@ namespace WebTiemPet.Models
         public System.DateTime ScheduledDate { get; set; }
         public string Status { get; set; }
         public Nullable<System.DateTime> LastNotifiedAt { get; set; }
+        public Nullable<int> SequenceNumber { get; set; }
+        public bool IsRecurring { get; set; }
     
         public virtual PETS PETS { get; set; }
         public virtual VACCINES VACCINES { get; set; }
