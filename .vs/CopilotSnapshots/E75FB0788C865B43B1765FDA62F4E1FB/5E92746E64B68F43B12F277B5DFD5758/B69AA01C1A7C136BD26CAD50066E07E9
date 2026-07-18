@@ -1,0 +1,113 @@
+﻿@model WebTiemPet.Models.REMINDERS_SCHEDULE
+@{
+    Layout = "~/Views/Shared/_VetLayout.cshtml";
+    ViewBag.Title = "Ghi nhận tiêm chủng";
+}
+
+<div class="page-container">
+    <div class="page-header">
+        <h1>Ghi nhận tiêm chủng</h1>
+    </div>
+
+    @if (ViewBag.Warning != null)
+    {
+        <div class="alert-warning">@ViewBag.Warning</div>
+    }
+
+    @* Display TempData Messages *@
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div style="background: #dc2626; color: white; padding: 12px; border-radius: 6px; margin-bottom: 20px; border: 1px solid #991b1b;">
+            @TempData["ErrorMessage"]
+        </div>
+    }
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div style="background: #16a34a; color: white; padding: 12px; border-radius: 6px; margin-bottom: 20px; border: 1px solid #166534;">
+            @TempData["SuccessMessage"]
+        </div>
+    }
+
+    @using (Html.BeginForm("AddVaccinationLog", "Vet", FormMethod.Post, new { @class = "clinical-form" }))
+    {
+        @Html.AntiForgeryToken()
+        @Html.Hidden("reminderScheduleId", Model.ReminderID)
+        @Html.Hidden("petId", Model.PetID)
+        @Html.Hidden("vaccineId", Model.VaccineID)
+        <style>
+            .clinical-form {
+                background: #1e293b;
+                padding: 24px;
+                border-radius: 8px;
+                border: 1px solid #334155;
+            }
+
+            .form-grid {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 16px;
+                margin-bottom: 20px;
+            }
+
+            .form-group.full-width {
+                grid-column: span 2;
+            }
+
+            .form-group label {
+                display: block;
+                margin-bottom: 8px;
+                color: #94a3b8;
+            }
+
+            .form-group input, .form-group textarea {
+                width: 100%;
+                padding: 10px;
+                background: #0f172a;
+                border: 1px solid #334155;
+                color: white;
+                border-radius: 4px;
+            }
+
+            .alert-warning {
+                background: #78350f;
+                color: #fef3c7;
+                padding: 12px;
+                border-radius: 6px;
+                margin-bottom: 20px;
+                border: 1px solid #b45309;
+            }
+
+            .btn-primary {
+                background: #3b82f6;
+                color: white;
+                padding: 10px 20px;
+                border: none;
+                border-radius: 4px;
+                cursor: pointer;
+            }
+        </style>
+        <div class="form-grid">
+            <div class="form-group">
+                <label>Thú cưng</label>
+                <input type="text" value="@Model.PETS.PetName" disabled />
+            </div>
+            <div class="form-group">
+                <label>Loại Vaccine</label>
+                <input type="text" value="@Model.VACCINES.VaccineName" disabled />
+            </div>
+            <div class="form-group">
+                <label>Ngày tiêm</label>
+                <input type="date" name="injectionDate" value="@DateTime.Now.ToString("yyyy-MM-dd")" required />
+            </div>
+            <div class="form-group">
+                <label>Số lô (Batch Number)</label>
+                <input type="text" name="batchNumber" placeholder="Nhập số lô... (mặc định: LOT-DEFAULT)" />
+            </div>
+            <div class="form-group full-width">
+                <label>Ghi chú phản ứng</label>
+                <textarea name="notes" rows="3"></textarea>
+            </div>
+        </div>
+        <button type="submit" class="btn-primary">Hoàn tất tiêm chủng</button>
+    }
+</div>

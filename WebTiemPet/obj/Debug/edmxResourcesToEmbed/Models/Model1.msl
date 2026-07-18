@@ -38,17 +38,6 @@
         </MappingFragment>
       </EntityTypeMapping>
     </EntitySetMapping>
-    <EntitySetMapping Name="sysdiagrams">
-      <EntityTypeMapping TypeName="PetVaccinationDBModel.sysdiagrams">
-        <MappingFragment StoreEntitySet="sysdiagrams">
-          <ScalarProperty Name="name" ColumnName="name" />
-          <ScalarProperty Name="principal_id" ColumnName="principal_id" />
-          <ScalarProperty Name="diagram_id" ColumnName="diagram_id" />
-          <ScalarProperty Name="version" ColumnName="version" />
-          <ScalarProperty Name="definition" ColumnName="definition" />
-        </MappingFragment>
-      </EntityTypeMapping>
-    </EntitySetMapping>
     <EntitySetMapping Name="USER_PROFILES">
       <EntityTypeMapping TypeName="PetVaccinationDBModel.USER_PROFILES">
         <MappingFragment StoreEntitySet="USER_PROFILES">
@@ -83,6 +72,7 @@
     <EntitySetMapping Name="VACCINATION_LOGS">
       <EntityTypeMapping TypeName="PetVaccinationDBModel.VACCINATION_LOGS">
         <MappingFragment StoreEntitySet="VACCINATION_LOGS">
+          <ScalarProperty Name="AppointmentID" ColumnName="AppointmentID" />
           <ScalarProperty Name="LogID" ColumnName="LogID" />
           <ScalarProperty Name="PetID" ColumnName="PetID" />
           <ScalarProperty Name="VaccineID" ColumnName="VaccineID" />
@@ -108,6 +98,10 @@
     <EntitySetMapping Name="VET_PROFILES">
       <EntityTypeMapping TypeName="PetVaccinationDBModel.VET_PROFILES">
         <MappingFragment StoreEntitySet="VET_PROFILES">
+          <ScalarProperty Name="Description" ColumnName="Description" />
+          <ScalarProperty Name="IsVerified" ColumnName="IsVerified" />
+          <ScalarProperty Name="ExperienceYears" ColumnName="ExperienceYears" />
+          <ScalarProperty Name="LicenseDate" ColumnName="LicenseDate" />
           <ScalarProperty Name="VetID" ColumnName="VetID" />
           <ScalarProperty Name="UserID" ColumnName="UserID" />
           <ScalarProperty Name="LicenseNumber" ColumnName="LicenseNumber" />
@@ -133,6 +127,43 @@
           <ScalarProperty Name="ActionType" ColumnName="ActionType" />
           <ScalarProperty Name="UserID" ColumnName="UserID" />
           <ScalarProperty Name="LogID" ColumnName="LogID" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <EntitySetMapping Name="ADMIN_PROFILES">
+      <EntityTypeMapping TypeName="PetVaccinationDBModel.ADMIN_PROFILES">
+        <MappingFragment StoreEntitySet="ADMIN_PROFILES">
+          <ScalarProperty Name="CreatedAt" ColumnName="CreatedAt" />
+          <ScalarProperty Name="PhoneNumber" ColumnName="PhoneNumber" />
+          <ScalarProperty Name="Department" ColumnName="Department" />
+          <ScalarProperty Name="EmployeeCode" ColumnName="EmployeeCode" />
+          <ScalarProperty Name="FullName" ColumnName="FullName" />
+          <ScalarProperty Name="UserID" ColumnName="UserID" />
+          <ScalarProperty Name="AdminID" ColumnName="AdminID" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <EntitySetMapping Name="APPOINTMENTS">
+      <EntityTypeMapping TypeName="PetVaccinationDBModel.APPOINTMENTS">
+        <MappingFragment StoreEntitySet="APPOINTMENTS">
+          <ScalarProperty Name="CreatedAt" ColumnName="CreatedAt" />
+          <ScalarProperty Name="Status" ColumnName="Status" />
+          <ScalarProperty Name="Purpose" ColumnName="Purpose" />
+          <ScalarProperty Name="AppointmentDate" ColumnName="AppointmentDate" />
+          <ScalarProperty Name="VetID" ColumnName="VetID" />
+          <ScalarProperty Name="PetID" ColumnName="PetID" />
+          <ScalarProperty Name="AppointmentID" ColumnName="AppointmentID" />
+        </MappingFragment>
+      </EntityTypeMapping>
+    </EntitySetMapping>
+    <EntitySetMapping Name="sysdiagrams">
+      <EntityTypeMapping TypeName="PetVaccinationDBModel.sysdiagrams">
+        <MappingFragment StoreEntitySet="sysdiagrams">
+          <ScalarProperty Name="definition" ColumnName="definition" />
+          <ScalarProperty Name="version" ColumnName="version" />
+          <ScalarProperty Name="diagram_id" ColumnName="diagram_id" />
+          <ScalarProperty Name="principal_id" ColumnName="principal_id" />
+          <ScalarProperty Name="name" ColumnName="name" />
         </MappingFragment>
       </EntityTypeMapping>
     </EntitySetMapping>

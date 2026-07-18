@@ -21,9 +21,11 @@ namespace WebTiemPet.Models
         public System.DateTime InjectionDate { get; set; }
         public string BatchNumber { get; set; }
         public string ReactionNote { get; set; }
+        public Nullable<int> AppointmentID { get; set; }
     
         public virtual PETS PETS { get; set; }
         public virtual VACCINES VACCINES { get; set; }
         public virtual VET_PROFILES VET_PROFILES { get; set; }
+        public virtual APPOINTMENTS APPOINTMENTS { get; set; }
     }
 }

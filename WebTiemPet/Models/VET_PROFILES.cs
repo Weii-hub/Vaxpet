@@ -18,6 +18,7 @@ namespace WebTiemPet.Models
         public VET_PROFILES()
         {
             this.VACCINATION_LOGS = new HashSet<VACCINATION_LOGS>();
+            this.APPOINTMENTS = new HashSet<APPOINTMENTS>();
         }
     
         public int VetID { get; set; }
@@ -32,9 +33,15 @@ namespace WebTiemPet.Models
         public string PhoneNumber { get; set; }
         public string Specialization { get; set; }
         public Nullable<System.DateTime> UpdatedAt { get; set; }
+        public Nullable<System.DateTime> LicenseDate { get; set; }
+        public Nullable<int> ExperienceYears { get; set; }
+        public Nullable<bool> IsVerified { get; set; }
+        public string Description { get; set; }
     
         public virtual USERS USERS { get; set; }
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<VACCINATION_LOGS> VACCINATION_LOGS { get; set; }
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
+        public virtual ICollection<APPOINTMENTS> APPOINTMENTS { get; set; }
     }
 }

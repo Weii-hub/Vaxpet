@@ -1,0 +1,445 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Data.Entity;
+using System.Linq;
+using System.Web.Mvc;
+using WebTiemPet.Models;
+
+namespace WebTiemPet.Controllers
+{
+    public class VetController : Controller
+    {
+        private readonly PetVaccinationDBEntities db = new PetVaccinationDBEntities();
+
+        // Kiểm tra đăng nhập của Bác sĩ (RoleID = 2)
+        private bool IsVetLoggedIn()
+        {
+            if (Session["UserID"] == null || Session["RoleID"] == null)
+                return false;
+
+            int roleId = Convert.ToInt32(Session["RoleID"]);
+            return roleId == 2; // Khớp hoàn toàn với RoleID của tài khoản MON2 dưới database
+        }
+
+        private int GetVetID() => Convert.ToInt32(Session["UserID"]);
+
+        // ══════════════════════════════════════════════
+        // 1. DUYỆT LỊCH HẸN DO DÂN TỰ ĐẶT (AWAITING_CONFIRM)
+        // GET: /Vet/ApproveSchedules
+        // ══════════════════════════════════════════════
+        [HttpGet]
+        public ActionResult ApproveSchedules()
+        {
+            if (!IsVetLoggedIn()) return RedirectToAction("Login", "Account");
+
+            var awaitingSchedules = db.REMINDERS_SCHEDULE
+                                      .Include("PETS")
+                                      .Include("VACCINES")
+                                      .Where(r => r.Status.Trim().ToUpper() == "AWAITING_CONFIRM")
+                                      .OrderBy(r => r.ScheduledDate)
+                                      .ToList();
+
+            return View(awaitingSchedules);
+        }
+
+        // POST: /Vet/ProcessScheduleApproval
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult ProcessScheduleApproval(int reminderId, string actionType)
+        {
+            if (!IsVetLoggedIn()) return RedirectToAction("Login", "Account");
+
+            var schedule = db.REMINDERS_SCHEDULE.Find(reminderId);
+            if (schedule == null) return HttpNotFound();
+
+            try
+            {
+                if (actionType == "APPROVE")
+                {
+                    schedule.Status = "PENDING";
+                    TempData["SuccessMessage"] = "Đã phê duyệt lịch hẹn tiêm phòng thành công!";
+                }
+                else if (actionType == "REJECT")
+                {
+                    schedule.Status = "REJECTED";
+                    TempData["SuccessMessage"] = "Đã từ chối yêu cầu đặt lịch hẹn!";
+                }
+
+                db.Entry(schedule).State = EntityState.Modified;
+                db.SaveChanges();
+            }
+            catch (Exception ex)
+            {
+                TempData["ErrorMessage"] = "Xử lý phê duyệt lịch hẹn thất bại: " + ex.Message;
+            }
+
+            return RedirectToAction("ApproveSchedules");
+        }
+
+
+        [HttpGet]
+        public ActionResult ScheduleList(string searchPetName, DateTime? startDate, DateTime? endDate)
+        {
+            if (!IsVetLoggedIn()) return RedirectToAction("Login", "Account");
+
+            var query = db.REMINDERS_SCHEDULE
+                          .Include("PETS")
+                          .Include("VACCINES")
+                          .Where(r => r.Status.Trim().ToUpper() == "PENDING" || r.Status.Trim().ToUpper() == "COMPLETED");
+
+            if (startDate.HasValue) query = query.Where(r => r.ScheduledDate >= startDate.Value);
+            if (endDate.HasValue) query = query.Where(r => r.ScheduledDate <= endDate.Value);
+            if (!string.IsNullOrWhiteSpace(searchPetName))
+            {
+                query = query.Where(r => r.PETS.PetName.Contains(searchPetName.Trim()));
+            }
+
+            var result = query.OrderBy(r => r.ScheduledDate).ToList();
+
+            return View(result);
+        }
+
+
+      
+     
+
+        // ══════════════════════════════════════════════
+        // 5. HỒ SƠ BÁC SĨ (giống UX trang Profile của Customer)
+        // GET: /Vet/Profile
+        // ══════════════════════════════════════════════
+        [HttpGet]
+        public ActionResult Profile()
+        {
+            if (!IsVetLoggedIn()) return RedirectToAction("Login", "Account");
+
+            int userId = GetVetID();
+
+            var user = db.USERS.Include("VET_PROFILES").FirstOrDefault(u => u.UserID == userId);
+            if (user == null) return HttpNotFound();
+
+            var profile = user.VET_PROFILES.FirstOrDefault();
+
+            if (profile == null)
+            {
+                profile = new VET_PROFILES
+                {
+                    UserID = user.UserID,
+                    FullName = user.FullName,
+                    PhoneNumber = user.PhoneNumber,
+                    USERS = user
+                };
+            }
+            else
+            {
+                profile.USERS = user;
+            }
+
+            // ★ THÊM DÒNG NÀY: đồng bộ session mỗi lần vào trang Profile
+            Session["FullName"] = user.FullName;
+            Session["AvatarUrl"] = profile.AvatarUrl ?? "";
+
+            return View(profile);
+        }
+
+        // POST: /Vet/Profile
+        // Nhận trực tiếp VET_PROFILES để khớp đúng với Model của View (tránh lệch dữ liệu Avatar/Bio/PhoneNumber...)
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult Profile(VET_PROFILES model)
+        {
+            if (!IsVetLoggedIn()) return RedirectToAction("Login", "Account");
+
+            int userId = GetVetID();
+
+            var currentUser = db.USERS.Include("VET_PROFILES").FirstOrDefault(u => u.UserID == userId);
+            if (currentUser == null) return HttpNotFound();
+
+            try
+            {
+                // 1. Đồng bộ Họ tên & SĐT lên bảng USERS (dùng chung cho Sidebar/Session)
+                currentUser.FullName = model.FullName;
+                currentUser.PhoneNumber = model.PhoneNumber;
+
+                // 2. Cập nhật hoặc khởi tạo VET_PROFILES
+                var vetProfile = currentUser.VET_PROFILES.FirstOrDefault();
+                if (vetProfile == null)
+                {
+                    vetProfile = new VET_PROFILES { UserID = currentUser.UserID };
+                    db.VET_PROFILES.Add(vetProfile);
+                }
+
+                vetProfile.FullName = model.FullName;
+                vetProfile.PhoneNumber = model.PhoneNumber;
+                vetProfile.ClinicName = model.ClinicName;
+                vetProfile.LicenseNumber = model.LicenseNumber;
+                vetProfile.ClinicAddress = model.ClinicAddress;
+                vetProfile.Specialization = model.Specialization;
+                vetProfile.Address = model.Address;
+                vetProfile.Bio = model.Bio;
+                vetProfile.AvatarUrl = model.AvatarUrl;
+                vetProfile.UpdatedAt = DateTime.Now;
+
+                db.SaveChanges();
+
+                Session["FullName"] = currentUser.FullName;
+                Session["AvatarUrl"] = vetProfile.AvatarUrl ?? "";
+
+                TempData["SuccessMessage"] = "Cập nhật hồ sơ thành công!";
+            }
+            catch (Exception ex)
+            {
+                TempData["ErrorMessage"] = "Lỗi lưu dữ liệu: " + (ex.InnerException != null ? ex.InnerException.Message : ex.Message);
+            }
+
+            return RedirectToAction("Profile");
+        }
+
+      
+
+        // POST: /Vet/ChangePassword
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult ChangePassword(string currentPassword, string newPassword, string confirmPassword)
+        {
+            if (!IsVetLoggedIn()) return RedirectToAction("Login", "Account");
+
+            int userId = GetVetID();
+            var user = db.USERS.Find(userId);
+
+            if (user != null && user.PasswordHash == currentPassword)
+            {
+                if (newPassword == confirmPassword)
+                {
+                    user.PasswordHash = newPassword;
+                    db.SaveChanges();
+                    TempData["PasswordSuccess"] = "Đổi mật khẩu thành công!";
+                }
+                else
+                {
+                    TempData["PasswordError"] = "Mật khẩu xác nhận không khớp.";
+                }
+            }
+            else
+            {
+                TempData["PasswordError"] = "Mật khẩu hiện tại không chính xác.";
+            }
+
+            return RedirectToAction("Profile");
+        }
+        // ══════════════════════════════════════════════
+        // 3. TRA CỨU HỒ SƠ THÚ CƯNG TẠI QUẦY KHÁM
+        // GET: /Vet/SearchPet
+        // ══════════════════════════════════════════════
+        [HttpGet]
+        public ActionResult SearchPet(string query, string species)
+        {
+            if (!IsVetLoggedIn()) return RedirectToAction("Login", "Account");
+
+            var petsQuery = db.PETS.Include("USERS").AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(query))
+            {
+                string cleanQuery = query.Trim();
+                petsQuery = petsQuery.Where(p =>
+                    p.PetName.Contains(cleanQuery) ||
+                    p.MicrochipID.Contains(cleanQuery) ||
+                    p.USERS.FullName.Contains(cleanQuery));
+            }
+
+            if (!string.IsNullOrWhiteSpace(species) && species != "all")
+            {
+                if (species == "dog")
+                    petsQuery = petsQuery.Where(p => p.Species == "Chó");
+                else if (species == "cat")
+                    petsQuery = petsQuery.Where(p => p.Species == "Mèo");
+                else if (species == "other")
+                    petsQuery = petsQuery.Where(p => p.Species != "Chó" && p.Species != "Mèo");
+            }
+
+            var result = petsQuery.OrderBy(p => p.PetName).ToList();
+
+            ViewBag.CurrentQuery = query;
+            ViewBag.CurrentSpecies = string.IsNullOrWhiteSpace(species) ? "all" : species;
+            ViewBag.TotalCount = result.Count;
+
+            return View(result);
+        }
+
+        // ══════════════════════════════════════════════
+        // TRA CỨU VACCINE — có lọc theo trạng thái
+        // GET: /Vet/SearchVaccine
+        // ══════════════════════════════════════════════
+        [HttpGet]
+        public ActionResult SearchVaccine(string query, string status)
+        {
+            if (!IsVetLoggedIn()) return RedirectToAction("Login", "Account");
+
+            var vaccinesQuery = db.VACCINES.AsQueryable();
+
+            // Tìm kiếm thông minh
+            if (!string.IsNullOrWhiteSpace(query))
+            {
+                string cleanQuery = query.Trim().ToLower();
+                vaccinesQuery = vaccinesQuery.Where(v =>
+                    v.VaccineName.ToLower().Contains(cleanQuery) ||
+                    v.DiseaseTarget.ToLower().Contains(cleanQuery) ||
+                    v.Manufacturer.ToLower().Contains(cleanQuery));
+            }
+
+            // Lọc trạng thái
+            if (!string.IsNullOrWhiteSpace(status) && status != "all")
+            {
+                vaccinesQuery = vaccinesQuery.Where(v => v.Status.Trim() == status.Trim());
+            }
+
+            var result = vaccinesQuery.OrderBy(v => v.VaccineName).ToList();
+
+            ViewBag.CurrentQuery = query;
+            ViewBag.CurrentStatus = string.IsNullOrWhiteSpace(status) ? "all" : status;
+            // Lấy danh sách trạng thái duy nhất, loại bỏ null
+            ViewBag.StatusOptions = db.VACCINES
+                .Where(v => v.Status != null)
+                .Select(v => v.Status.Trim())
+                .Distinct()
+                .ToList();
+
+            return View(result);
+        }
+        [HttpGet]
+        public ActionResult PetMedicalHistory(int id)
+        {
+            if (!IsVetLoggedIn()) return RedirectToAction("Login", "Account");
+
+            // Nạp đầy đủ thông tin Pet, Lịch sử tiêm và Vaccine tương ứng
+            var pet = db.PETS
+                        .Include("VACCINATION_LOGS")
+                        .Include("VACCINATION_LOGS.VACCINES")
+                        .Include("USERS")
+                        .FirstOrDefault(p => p.PetID == id);
+
+            if (pet == null) return HttpNotFound();
+
+            return View(pet);
+        }
+        public REMINDERS_SCHEDULE CheckForConflictingReminder(int petId, int vaccineId)
+        {
+            // Dùng 'db' thay vì '_context'
+            return db.REMINDERS_SCHEDULE
+                .FirstOrDefault(r => r.PetID == petId
+                                  && r.VaccineID == vaccineId
+                                  && r.Status == "PENDING"
+                                  && r.ScheduledDate >= DateTime.Today);
+        }
+        [HttpGet]
+        public JsonResult CheckConflict(int petId, int vaccineId)
+        {
+            var conflict = CheckForConflictingReminder(petId, vaccineId);
+            if (conflict != null)
+            {
+                return Json(new
+                {
+                    hasConflict = true,
+                    message = $"⚠️ Cảnh báo: Đã có lịch hẹn tiêm [{conflict.VACCINES.VaccineName}] vào ngày {conflict.ScheduledDate:dd/MM/yyyy}.",
+                    reminderId = conflict.ReminderID
+                }, JsonRequestBehavior.AllowGet);
+            }
+            return Json(new { hasConflict = false }, JsonRequestBehavior.AllowGet);
+        }
+ 
+        [HttpGet]
+        public ActionResult VaccinationLog(int id) // id là ReminderID
+        {
+            var schedule = db.REMINDERS_SCHEDULE
+                             .Include("PETS")
+                             .Include("VACCINES")
+                             .FirstOrDefault(r => r.ReminderID == id);
+
+            if (schedule == null) return HttpNotFound();
+
+            // Kiểm tra xung đột như đã thống nhất
+            var conflict = db.REMINDERS_SCHEDULE
+                .FirstOrDefault(r => r.PetID == schedule.PetID
+                                  && r.VaccineID == schedule.VaccineID
+                                  && r.Status == "PENDING"
+                                  && r.ReminderID != id); // Loại trừ chính nó
+
+            if (conflict != null)
+            {
+                ViewBag.Warning = $"⚠️ Cảnh báo: Tồn tại lịch tiêm trùng [{conflict.VACCINES.VaccineName}] vào ngày {conflict.ScheduledDate:dd/MM/yyyy}.";
+            }
+
+            return View(schedule);
+        }
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult AddVaccinationLog(int reminderScheduleId, int petId, int vaccineId, DateTime injectionDate, string batchNumber, string notes)
+        {
+            if (!IsVetLoggedIn()) return RedirectToAction("Login", "Account");
+
+            using (var transaction = db.Database.BeginTransaction())
+            {
+                try
+                {
+                    var log = new VACCINATION_LOGS
+                    {
+                        PetID = petId,
+                        VaccineID = vaccineId,
+                        InjectionDate = injectionDate,
+                        BatchNumber = string.IsNullOrWhiteSpace(batchNumber) ? "LOT-DEFAULT" : batchNumber.Trim(),
+                        ReactionNote = string.IsNullOrWhiteSpace(notes) ? "Không có phản ứng phụ" : notes.Trim(),
+                        VetID = GetVetID(),
+                     
+                        // Kiểm tra xem class VACCINATION_LOGS của bạn có các trường này không:
+                        // CreatedDate = DateTime.Now, 
+                        // IsActive = true
+                    };
+                    db.VACCINATION_LOGS.Add(log);
+
+                    var currentSchedule = db.REMINDERS_SCHEDULE.Find(reminderScheduleId);
+                    if (currentSchedule != null)
+                    {
+                        currentSchedule.Status = "COMPLETED";
+                    }
+
+                    var conflictingSchedules = db.REMINDERS_SCHEDULE
+                        .Where(r => r.PetID == petId
+                                  && r.VaccineID == vaccineId
+                                  && r.Status == "PENDING"
+                                  && r.ReminderID != reminderScheduleId);
+
+                    foreach (var item in conflictingSchedules)
+                    {
+                        item.Status = "COMPLETED";
+                    }
+
+                    db.SaveChanges();
+                    transaction.Commit();
+                    TempData["SuccessMessage"] = "Đã lưu và cập nhật lịch hẹn thành công!";
+                }
+                catch (System.Data.Entity.Validation.DbEntityValidationException dbEx)
+                {
+                    transaction.Rollback();
+                    // Lấy thông báo lỗi chi tiết nhất
+                    var errorMessages = dbEx.EntityValidationErrors
+                        .SelectMany(x => x.ValidationErrors)
+                        .Select(x => x.PropertyName + ": " + x.ErrorMessage);
+
+                    // Ghi lỗi ra để xem
+                    string fullErrorMessage = string.Join("; ", errorMessages);
+                    TempData["ErrorMessage"] = "Lỗi dữ liệu: " + fullErrorMessage;
+                }
+                catch (Exception ex)
+                {
+                    transaction.Rollback();
+                    TempData["ErrorMessage"] = "Lỗi hệ thống: " + ex.Message;
+                }
+            }
+            return RedirectToAction("PetMedicalHistory", "Vet", new { id = petId });
+        }
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing) db.Dispose();
+            base.Dispose(disposing);
+        }
+    }
+}

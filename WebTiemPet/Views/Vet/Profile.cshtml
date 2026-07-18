@@ -12,16 +12,10 @@
     .profile-card-box { background: #1e293b; border-radius: 12px; padding: 24px; border: 1px solid #334155; box-sizing: border-box; }
     .avatar-view-container { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-bottom: 24px; padding-bottom: 20px; border-bottom: 1px solid #334155; }
     .profile-main-avatar { width: 100px; height: 100px; border-radius: 50%; background: @accentColor; color: white; display: flex; align-items: center; justify-content: center; font-size: 36px; font-weight: bold; border: 3px solid #0f172a; box-shadow: 0 4px 10px rgba(0,0,0,0.3); object-fit: cover; }
-
     .form-control-dark { width: 100%; background: #0f172a; border: 1px solid #334155; color: #e2e8f0; padding: 10px; border-radius: 8px; font-size: 14px; transition: border-color 0.2s; box-sizing: border-box; }
     .form-control-dark:disabled { color: #64748b; cursor: not-allowed; background: #0f172a; border-color: rgba(51, 65, 85, 0.5); }
     .form-group-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
-
-    @@media (max-width: 768px) {
-        .form-group-grid {
-            grid-template-columns: 1fr;
-        }
-    }
+    @@media (max-width: 768px) { .form-group-grid { grid-template-columns: 1fr; } }
 </style>
 
 <div style="margin-bottom: 24px; border-bottom: 1px solid #1e293b; padding-bottom: 16px;">
@@ -29,39 +23,15 @@
     <p style="color: #94a3b8; font-size: 14px; margin: 4px 0 0 0;">Quản lý thông tin chuyên môn và thông tin liên hệ phòng khám.</p>
 </div>
 
+@* Thông báo (Giữ nguyên) *@
 @if (TempData["SuccessMessage"] != null)
-{
-    <div style="background: rgba(16, 185, 129, 0.1); border: 1px solid #10b981; color: #10b981; padding: 12px; border-radius: 8px; margin-bottom: 20px; font-size: 14px;">
-        ✅ @TempData["SuccessMessage"]
-    </div>
-}
-@if (TempData["ErrorMessage"] != null)
-{
-    <div style="background: rgba(239, 68, 68, 0.1); border: 1px solid #ef4444; color: #ef4444; padding: 12px; border-radius: 8px; margin-bottom: 20px; font-size: 14px;">
-        ⚠️ @TempData["ErrorMessage"]
-    </div>
-}
-@if (TempData["PasswordError"] != null)
-{
-    <div style="background: rgba(239, 68, 68, 0.1); border: 1px solid #ef4444; color: #ef4444; padding: 12px; border-radius: 8px; margin-bottom: 20px; font-size: 14px;">
-        ⚠️ @TempData["PasswordError"]
-    </div>
-}
-@if (TempData["PasswordSuccess"] != null)
-{
-    <div style="background: rgba(16, 185, 129, 0.1); border: 1px solid #10b981; color: #10b981; padding: 12px; border-radius: 8px; margin-bottom: 20px; font-size: 14px;">
-        ✅ @TempData["PasswordSuccess"]
-    </div>
-}
+{<div style="background: rgba(16, 185, 129, 0.1); border: 1px solid #10b981; color: #10b981; padding: 12px; border-radius: 8px; margin-bottom: 20px; font-size: 14px;">✅ @TempData["SuccessMessage"]</div>}
 
 <div style="display: flex; flex-wrap: wrap; gap: 24px;">
-
     <div class="profile-card-box" style="flex: 1.5; min-width: 320px;">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid #334155; padding-bottom: 12px;">
-            <h3 style="font-size: 15px; font-weight: 600; color: @accentColor; margin: 0; text-transform: uppercase; letter-spacing: 0.05em;">Thông tin bác sĩ</h3>
-            <button id="btnEditProfile" type="button" style="background: @accentColor; color: white; border: none; padding: 6px 14px; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 500;">
-                Chỉnh sửa hồ sơ
-            </button>
+            <h3 style="font-size: 15px; font-weight: 600; color: @accentColor; margin: 0; text-transform: uppercase;">Thông tin bác sĩ</h3>
+            <button id="btnEditProfile" type="button" style="background: @accentColor; color: white; border: none; padding: 6px 14px; border-radius: 6px; cursor: pointer; font-size: 13px;">Chỉnh sửa hồ sơ</button>
         </div>
 
         @using (Html.BeginForm("Profile", "Vet", FormMethod.Post, new { id = "profileForm" }))
@@ -72,24 +42,14 @@
 
             <div class="avatar-view-container">
                 @if (!string.IsNullOrEmpty(Model.AvatarUrl))
-                {
-                    <img src="@Model.AvatarUrl" id="imgAvatarPreview" class="profile-main-avatar" alt="Avatar" data-fallback-initial="@initial" />
-                }
+                {<img src="@Model.AvatarUrl" id="imgAvatarPreview" class="profile-main-avatar" alt="Avatar" /> }
                 else
-                {
-                    <div id="divAvatarInitial" class="profile-main-avatar">@initial</div>
-                }
+                { <div id="divAvatarInitial" class="profile-main-avatar">@initial</div>}
+
                 <div style="width: 100%; max-width: 400px; display: none;" id="avatarInputGroup">
                     <label style="display: block; font-size: 12px; color: #94a3b8; margin-bottom: 4px; text-align: center;">Đường dẫn ảnh đại diện (URL)</label>
-                    @Html.TextBoxFor(m => m.AvatarUrl, new { @class = "form-control-dark", id = "txtAvatarUrl", placeholder = "https://example.com/avatar.png", style = "text-align:center;" })
-                    <small style="color: #64748b; font-size: 11px; display: block; margin-top: 4px; text-align: center;">Dán link ảnh trực tiếp (đuôi .jpg/.png/.webp...), không phải link trang web.</small>
+                    @Html.TextBoxFor(m => m.AvatarUrl, new { @class = "form-control-dark", id = "txtAvatarUrl", style = "text-align:center;" })
                 </div>
-            </div>
-
-            <div style="margin-bottom: 16px;">
-                <label style="display: block; font-size: 14px; color: #94a3b8; margin-bottom: 6px;">Địa chỉ Email đăng nhập</label>
-                <input type="email" value="@(Model.USERS != null ? Model.USERS.Email : "")" disabled class="form-control-dark" style="color: #64748b;" />
-                <small style="color: #64748b; font-size: 12px; display: block; margin-top: 4px;">Tài khoản định danh Email không được phép thay đổi.</small>
             </div>
 
             <div class="form-group-grid">
@@ -105,6 +65,17 @@
 
             <div class="form-group-grid">
                 <div>
+                    <label style="display: block; font-size: 14px; color: #94a3b8; margin-bottom: 6px;">Số năm kinh nghiệm</label>
+                    @Html.TextBoxFor(m => m.ExperienceYears, new { @type = "number", @class = "form-control-dark", id = "txtExperience", disabled = "disabled" })
+                </div>
+                <div>
+                    <label style="display: block; font-size: 14px; color: #94a3b8; margin-bottom: 6px;">Ngày cấp phép</label>
+                    @Html.TextBoxFor(m => m.LicenseDate, "{0:yyyy-MM-dd}", new { @type = "date", @class = "form-control-dark", id = "txtLicenseDate", disabled = "disabled" })
+                </div>
+            </div>
+
+            <div class="form-group-grid">
+                <div>
                     <label style="display: block; font-size: 14px; color: #94a3b8; margin-bottom: 6px;">Tên phòng khám</label>
                     @Html.TextBoxFor(m => m.ClinicName, new { @class = "form-control-dark", id = "txtClinicName", disabled = "disabled" })
                 </div>
@@ -114,140 +85,43 @@
                 </div>
             </div>
 
-            <div class="form-group-grid">
-                <div>
-                    <label style="display: block; font-size: 14px; color: #94a3b8; margin-bottom: 6px;">Chuyên khoa</label>
-                    @Html.TextBoxFor(m => m.Specialization, new { @class = "form-control-dark", id = "txtSpecialization", disabled = "disabled" })
-                </div>
-                <div>
-                    <label style="display: block; font-size: 14px; color: #94a3b8; margin-bottom: 6px;">Địa chỉ cá nhân</label>
-                    @Html.TextBoxFor(m => m.Address, new { @class = "form-control-dark", id = "txtAddress", disabled = "disabled" })
-                </div>
-            </div>
-
             <div style="margin-bottom: 16px;">
-                <label style="display: block; font-size: 14px; color: #94a3b8; margin-bottom: 6px;">Địa chỉ phòng khám</label>
-                @Html.TextBoxFor(m => m.ClinicAddress, new { @class = "form-control-dark", id = "txtClinicAddress", disabled = "disabled" })
-            </div>
-
-            <div style="margin-bottom: 24px;">
-                <label style="display: block; font-size: 14px; color: #94a3b8; margin-bottom: 6px;">Giới thiệu chuyên môn</label>
-                @Html.TextAreaFor(m => m.Bio, new { @class = "form-control-dark", id = "txtBio", rows = 4, disabled = "disabled", style = "resize:none;" })
+                <label style="display: block; font-size: 14px; color: #94a3b8; margin-bottom: 6px;">Mô tả chuyên môn</label>
+                @Html.TextAreaFor(m => m.Description, new { @class = "form-control-dark", id = "txtDescription", rows = 3, disabled = "disabled" })
             </div>
 
             <div id="profileActionGroup" style="display: none; gap: 12px; justify-content: flex-end;">
-                <button id="btnCancelEdit" type="button" style="background: transparent; color: #94a3b8; border: 1px solid #334155; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 14px;">
-                    Hủy bỏ
-                </button>
-                <button type="submit" style="background: @accentColor; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: 500;">
-                    Lưu thay đổi
-                </button>
+                <button id="btnCancelEdit" type="button" style="background: transparent; color: #94a3b8; border: 1px solid #334155; padding: 8px 16px; border-radius: 6px; cursor: pointer;">Hủy bỏ</button>
+                <button type="submit" style="background: @accentColor; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer;">Lưu thay đổi</button>
             </div>
-        }
-    </div>
-
-    <div class="profile-card-box" style="flex: 1; min-width: 300px; height: max-content;">
-        <div style="margin-bottom: 20px; border-bottom: 1px solid #334155; padding-bottom: 12px;">
-            <h3 style="font-size: 15px; font-weight: 600; color: #f43f5e; margin: 0; text-transform: uppercase; letter-spacing: 0.05em;">Đổi mật khẩu</h3>
-        </div>
-        @using (Html.BeginForm("ChangePassword", "Vet", FormMethod.Post))
-        {
-            @Html.AntiForgeryToken()
-            <div style="margin-bottom: 16px;">
-                <label style="display: block; font-size: 14px; color: #94a3b8; margin-bottom: 6px;">Mật khẩu hiện tại</label>
-                <input type="password" name="currentPassword" required class="form-control-dark" />
-            </div>
-            <div style="margin-bottom: 16px;">
-                <label style="display: block; font-size: 14px; color: #94a3b8; margin-bottom: 6px;">Mật khẩu mới</label>
-                <input type="password" name="newPassword" required class="form-control-dark" />
-            </div>
-            <div style="margin-bottom: 24px;">
-                <label style="display: block; font-size: 14px; color: #94a3b8; margin-bottom: 6px;">Xác nhận mật khẩu mới</label>
-                <input type="password" name="confirmPassword" required class="form-control-dark" />
-            </div>
-            <button type="submit" style="background: #f43f5e; color: white; border: none; padding: 10px 16px; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: 500; width: 100%;">
-                Cập nhật mật khẩu mới
-            </button>
         }
     </div>
 </div>
 
-<div id="ui-config" data-accent-color="@accentColor" style="display:none;"></div>
 <script type="text/javascript">
 document.addEventListener("DOMContentLoaded", function () {
-    var config = document.getElementById('ui-config');
-    var accentColor = config ? config.getAttribute('data-accent-color') : '#0284c7';
-
-    var avatarImg = document.getElementById('imgAvatarPreview');
-    if (avatarImg) {
-        avatarImg.addEventListener('error', function () {
-            var initial = avatarImg.getAttribute('data-fallback-initial') || '?';
-            var fallbackDiv = document.createElement('div');
-            fallbackDiv.id = 'divAvatarInitial';
-            fallbackDiv.className = 'profile-main-avatar';
-            fallbackDiv.textContent = initial;
-            avatarImg.parentNode.insertBefore(fallbackDiv, avatarImg);
-            avatarImg.style.display = 'none';
-        });
-    }
-
+    var inputIds = ['txtFullName', 'txtPhoneNumber', 'txtClinicName', 'txtLicenseNumber', 'txtExperience', 'txtLicenseDate', 'txtDescription', 'txtAvatarUrl'];
     var btnEdit = document.getElementById('btnEditProfile');
     var btnCancel = document.getElementById('btnCancelEdit');
-    var inputIds = ['txtFullName', 'txtPhoneNumber', 'txtClinicName', 'txtLicenseNumber', 'txtSpecialization', 'txtAddress', 'txtClinicAddress', 'txtBio', 'txtAvatarUrl'];
 
-    if (btnEdit) {
-        btnEdit.onclick = function () {
-            inputIds.forEach(function (id) {
-                var el = document.getElementById(id);
-                if (el) {
-                    el.disabled = false;
-                    el.style.borderColor = accentColor;
-                }
-            });
+    btnEdit.onclick = function () {
+        inputIds.forEach(function (id) {
+            var el = document.getElementById(id);
+            if (el) { el.disabled = false; el.style.borderColor = '@accentColor'; }
+        });
+        document.getElementById('avatarInputGroup').style.display = 'block';
+        document.getElementById('profileActionGroup').style.display = 'flex';
+        btnEdit.style.display = 'none';
+    };
 
-            var avatarGroup = document.getElementById('avatarInputGroup');
-            var actionGroup = document.getElementById('profileActionGroup');
-            if (avatarGroup) avatarGroup.style.display = 'block';
-            if (actionGroup) actionGroup.style.display = 'flex';
-            btnEdit.style.display = 'none';
-
-            inputIds.forEach(function (id) {
-                var el = document.getElementById(id);
-                if (el) {
-                    window.sessionStorage.setItem('_old_' + id, el.value);
-                }
-            });
-        };
-    }
-
-    if (btnCancel) {
-        btnCancel.onclick = function () {
-            inputIds.forEach(function (id) {
-                var el = document.getElementById(id);
-                if (el) {
-                    el.disabled = true;
-                    el.style.borderColor = '#334155';
-                    var oldVal = window.sessionStorage.getItem('_old_' + id);
-                    if (oldVal !== null) el.value = oldVal;
-                }
-            });
-
-            document.getElementById('avatarInputGroup').style.display = 'none';
-            document.getElementById('profileActionGroup').style.display = 'none';
-            btnEdit.style.display = 'block';
-        };
-    }
+    btnCancel.onclick = function () {
+        inputIds.forEach(function (id) {
+            var el = document.getElementById(id);
+            if (el) { el.disabled = true; el.style.borderColor = '#334155'; }
+        });
+        document.getElementById('avatarInputGroup').style.display = 'none';
+        document.getElementById('profileActionGroup').style.display = 'none';
+        btnEdit.style.display = 'block';
+    };
 });
-function refreshAvatarPreview(newUrl) {
-    var img = document.getElementById('imgAvatarPreview');
-    if (img) {
-        // Thêm timestamp để tránh cache trình duyệt
-        img.src = newUrl + '?t=' + new Date().getTime();
-        img.style.display = 'block';
-    }
-    var divInitial = document.getElementById('divAvatarInitial');
-    if (divInitial) {
-        divInitial.style.display = 'none';
-    }
-}
 </script>

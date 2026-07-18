@@ -19,6 +19,7 @@ namespace WebTiemPet.Models
         {
             this.VACCINATION_LOGS = new HashSet<VACCINATION_LOGS>();
             this.REMINDERS_SCHEDULE = new HashSet<REMINDERS_SCHEDULE>();
+            this.APPOINTMENTS = new HashSet<APPOINTMENTS>();
         }
     
         public int PetID { get; set; }
@@ -35,5 +36,7 @@ namespace WebTiemPet.Models
         public virtual USERS USERS { get; set; }
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<REMINDERS_SCHEDULE> REMINDERS_SCHEDULE { get; set; }
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
+        public virtual ICollection<APPOINTMENTS> APPOINTMENTS { get; set; }
     }
 }

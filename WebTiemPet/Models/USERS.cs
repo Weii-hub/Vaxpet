@@ -21,6 +21,7 @@ namespace WebTiemPet.Models
             this.USER_PROFILES = new HashSet<USER_PROFILES>();
             this.VET_PROFILES = new HashSet<VET_PROFILES>();
             this.ACTIVITY_LOGS = new HashSet<ACTIVITY_LOGS>();
+            this.ADMIN_PROFILES = new HashSet<ADMIN_PROFILES>();
         }
     
         public int UserID { get; set; }
@@ -41,5 +42,7 @@ namespace WebTiemPet.Models
         public virtual ICollection<VET_PROFILES> VET_PROFILES { get; set; }
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<ACTIVITY_LOGS> ACTIVITY_LOGS { get; set; }
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
+        public virtual ICollection<ADMIN_PROFILES> ADMIN_PROFILES { get; set; }
     }
 }

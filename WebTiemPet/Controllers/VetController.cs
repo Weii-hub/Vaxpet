@@ -545,131 +545,35 @@ namespace WebTiemPet.Controllers
         [ValidateAntiForgeryToken]
         public ActionResult AddVaccinationLog(int reminderScheduleId, int petId, int vaccineId, DateTime injectionDate, string batchNumber, string notes)
         {
-            if (!IsVetLoggedIn()) return RedirectToAction("Login", "Account");
+            // Lấy thông tin bác sĩ từ session (ví dụ)
+            int vetID = Convert.ToInt32(Session["VetID"]);
 
-            // **STEP 1: Validate input parameters**
-            var (inputsValid, inputErrorMsg) = ValidateVaccinationLogInputs(reminderScheduleId, petId, vaccineId, injectionDate);
-            if (!inputsValid)
+            var log = new VACCINATION_LOGS
             {
-                TempData["ErrorMessage"] = inputErrorMsg;
-                return RedirectToAction("PetMedicalHistory", "Vet", new { id = petId });
+                PetID = petId,
+                VaccineID = vaccineId,
+                VetID = vetID,
+                InjectionDate = injectionDate,
+                BatchNumber = string.IsNullOrWhiteSpace(batchNumber) ? "LOT-DEFAULT" : batchNumber.Trim(),
+                ReactionNote = string.IsNullOrWhiteSpace(notes) ? "Không có phản ứng phụ" : notes.Trim(),
+
+                // Gán AppointmentID bằng reminderScheduleId từ form
+                AppointmentID = reminderScheduleId
+            };
+
+            db.VACCINATION_LOGS.Add(log);
+
+            // Cập nhật trạng thái lịch hẹn nếu cần
+            var schedule = db.REMINDERS_SCHEDULE.Find(reminderScheduleId);
+            if (schedule != null)
+            {
+                schedule.Status = "Completed";
             }
 
-            // **STEP 2: Get and validate VetID from Session**
-            int vetID;
-            try
-            {
-                vetID = GetValidatedVetID();
-            }
-            catch (Exception ex)
-            {
-                TempData["ErrorMessage"] = $"❌ Lỗi phiên đăng nhập: {ex.Message}";
-                return RedirectToAction("Login", "Account");
-            }
+            db.SaveChanges();
 
-            using (var transaction = db.Database.BeginTransaction())
-            {
-                try
-                {
-                    // **STEP 2.5: Check VET_PROFILES exists**
-                    // Refresh context to get fresh data from database
-                    db.ChangeTracker.Entries().ToList().ForEach(e => e.Reload());
-
-                    if (!db.VET_PROFILES.Any(vp => vp.VetID == vetID))
-                    {
-                        transaction.Rollback();
-                        TempData["ErrorMessage"] = $"❌ Hồ sơ bác sĩ chưa hoàn thành. Vui lòng cập nhật hồ sơ từ trang Profile trước.";
-                        return RedirectToAction("Profile", "Vet");
-                    }
-
-                    // **STEP 3: Verify Foreign Key records exist**
-                    var (fkValid, missingEntity) = VerifyForeignKeyRecords(petId, vaccineId, vetID);
-                    if (!fkValid)
-                    {
-                        transaction.Rollback();
-                        TempData["ErrorMessage"] = $"❌ {missingEntity} không tồn tại trong hệ thống.";
-                        return RedirectToAction("PetMedicalHistory", "Vet", new { id = petId });
-                    }
-
-                    // **STEP 4: Create VACCINATION_LOGS record**
-                    var log = new VACCINATION_LOGS
-                    {
-                        PetID = petId,
-                        VaccineID = vaccineId,
-                        VetID = vetID,
-                        InjectionDate = injectionDate,
-                        BatchNumber = string.IsNullOrWhiteSpace(batchNumber) ? "LOT-DEFAULT" : batchNumber.Trim(),
-                        ReactionNote = string.IsNullOrWhiteSpace(notes) ? "Không có phản ứng phụ" : notes.Trim()
-                    };
-
-                    db.VACCINATION_LOGS.Add(log);
-
-                    // **STEP 5: Update current schedule status**
-                    var currentSchedule = db.REMINDERS_SCHEDULE.Find(reminderScheduleId);
-                    if (currentSchedule != null)
-                    {
-                        currentSchedule.Status = "COMPLETED";
-                    }
-
-                    // **STEP 6: Update conflicting schedules**
-                    var conflictingSchedules = db.REMINDERS_SCHEDULE
-                        .Where(r => r.PetID == petId
-                                  && r.VaccineID == vaccineId
-                                  && r.Status == "PENDING"
-                                  && r.ReminderID != reminderScheduleId)
-                        .ToList();
-
-                    foreach (var item in conflictingSchedules)
-                    {
-                        item.Status = "COMPLETED";
-                    }
-
-                    // **STEP 7: Save changes to database**
-                    db.SaveChanges();
-                    transaction.Commit();
-
-                    TempData["SuccessMessage"] = "✅ Đã lưu lịch tiêm chủng thành công!";
-                }
-                catch (System.Data.Entity.Validation.DbEntityValidationException dbEx)
-                {
-                    transaction.Rollback();
-
-                    string validationDetails = ExtractValidationErrors(dbEx);
-                    string errorMsg = $"❌ Lỗi dữ liệu: {validationDetails}";
-
-                    System.Diagnostics.Debug.WriteLine("=== DbEntityValidationException ===");
-                    System.Diagnostics.Debug.WriteLine(errorMsg);
-                    System.Diagnostics.Debug.WriteLine("Stack: " + GetFullExceptionMessage(dbEx));
-
-                    TempData["ErrorMessage"] = errorMsg;
-                }
-                catch (System.Data.Entity.Infrastructure.DbUpdateException dbUpdateEx)
-                {
-                    transaction.Rollback();
-
-                    string fullMsg = GetFullExceptionMessage(dbUpdateEx);
-                    string errorMsg = $"❌ Lỗi cập nhật database: {fullMsg}";
-
-                    System.Diagnostics.Debug.WriteLine("=== DbUpdateException ===");
-                    System.Diagnostics.Debug.WriteLine(errorMsg);
-
-                    TempData["ErrorMessage"] = errorMsg;
-                }
-                catch (Exception ex)
-                {
-                    transaction.Rollback();
-
-                    string fullMsg = GetFullExceptionMessage(ex);
-                    string errorMsg = $"❌ Lỗi hệ thống: {fullMsg}";
-
-                    System.Diagnostics.Debug.WriteLine("=== General Exception ===");
-                    System.Diagnostics.Debug.WriteLine(errorMsg);
-
-                    TempData["ErrorMessage"] = errorMsg;
-                }
-            }
-
-            return RedirectToAction("PetMedicalHistory", "Vet", new { id = petId });
+            TempData["SuccessMessage"] = "Ghi nhận tiêm chủng thành công!";
+            return RedirectToAction("ScheduleList");
         }
         protected override void Dispose(bool disposing)
         {

@@ -1,0 +1,225 @@
+﻿@model WebTiemPet.Models.USERS
+@{
+    Layout = "~/Views/Shared/_CustomerLayout.cshtml";
+    ViewBag.Title = "Thông tin cá nhân";
+
+    // Lấy thông tin an toàn từ bảng con USER_PROFILES qua Navigation Property
+    var profile = Model.USER_PROFILES.FirstOrDefault();
+
+    var fullName = profile != null ? profile.FullName : (Model.FullName ?? "Khách hàng");
+    var phoneNumber = profile != null ? profile.PhoneNumber : (Model.PhoneNumber ?? "");
+    var avatarUrl = profile != null ? profile.AvatarUrl : "";
+
+    var initial = !string.IsNullOrEmpty(fullName) ? fullName[0].ToString().ToUpper() : "C";
+    string accentColor = "#0284c7";
+}
+
+<style>
+    /* Tránh xung đột CSS và giữ tính nhất quán cho các khối hộp giao diện tối */
+    .profile-card-box { background: #1e293b; border-radius: 12px; padding: 24px; border: 1px solid #334155; box-sizing: border-box; }
+    .avatar-view-container { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-bottom: 24px; padding-bottom: 20px; border-bottom: 1px solid #334155; }
+    .profile-main-avatar { width: 100px; height: 100px; border-radius: 50%; background: @accentColor; color: white; display: flex; align-items: center; justify-content: center; font-size: 36px; font-weight: bold; border: 3px solid #0f172a; box-shadow: 0 4px 10px rgba(0,0,0,0.3); object-fit: cover; }
+
+    .form-control-dark { width: 100%; background: #0f172a; border: 1px solid #334155; color: #e2e8f0; padding: 10px; border-radius: 8px; font-size: 14px; transition: border-color 0.2s; box-sizing: border-box; }
+    .form-control-dark:disabled { color: #64748b; cursor: not-allowed; background: #0f172a; border-color: rgba(51, 65, 85, 0.5); }
+    .form-group-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+
+    @media (max-width: 768px) {
+        .form-group-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+@* Tiêu đề phân khu phân biệt với Topbar *@
+<div style="margin-bottom: 24px; border-bottom: 1px solid #1e293b; padding-bottom: 16px;">
+    <h2 style="font-size: 24px; font-weight: bold; color: #f1f5f9; margin: 0;">Trang cá nhân của tôi</h2>
+    <p style="color: #94a3b8; font-size: 14px; margin: 4px 0 0 0;">Cập nhật thông tin liên hệ chủ nuôi và quản lý mật khẩu bảo mật.</p>
+</div>
+
+@* Hiển thị trạng thái phản hồi từ Server *@
+@if (TempData["PasswordError"] != null)
+{
+    <div style="background: rgba(239, 68, 68, 0.1); border: 1px solid #ef4444; color: #ef4444; padding: 12px; border-radius: 8px; margin-bottom: 20px; font-size: 14px;">
+        ⚠️ @TempData["PasswordError"]
+    </div>
+}
+@if (TempData["PasswordSuccess"] != null)
+{
+    <div style="background: rgba(16, 185, 129, 0.1); border: 1px solid #10b981; color: #10b981; padding: 12px; border-radius: 8px; margin-bottom: 20px; font-size: 14px;">
+        ✅ @TempData["PasswordSuccess"]
+    </div>
+}
+
+<div style="display: flex; flex-wrap: wrap; gap: 24px;">
+
+    @* KHỐI 1: CẬP NHẬT PROFILE KHÁCH HÀNG *@
+    <div class="profile-card-box" style="flex: 1.5; min-width: 320px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid #334155; padding-bottom: 12px;">
+            <h3 style="font-size: 15px; font-weight: 600; color: @accentColor; margin: 0; text-transform: uppercase; letter-spacing: 0.05em;">Thông tin chủ nuôi</h3>
+            <button id="btnEditProfile" type="button" style="background: @accentColor; color: white; border: none; padding: 6px 14px; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 500;">
+                Chỉnh sửa hồ sơ
+            </button>
+        </div>
+
+        @using (Html.BeginForm("UpdateProfile", "Customer", FormMethod.Post, new { id = "profileForm" }))
+        {
+            @Html.AntiForgeryToken()
+
+            <div class="avatar-view-container">
+                @if (!string.IsNullOrEmpty(avatarUrl))
+                {
+                    <img src="@avatarUrl" id="imgAvatarPreview" class="profile-main-avatar" alt="Avatar" />
+                }
+                else
+                {
+                    <div id="divAvatarInitial" class="profile-main-avatar">@initial</div>
+                }
+                <div style="width: 100%; max-width: 400px; display: none;" id="avatarInputGroup">
+                    <label style="display: block; font-size: 12px; color: #94a3b8; margin-bottom: 4px; text-align: center;">Đường dẫn ảnh đại diện (URL)</label>
+                    <input type="text" name="AvatarUrl" id="txtAvatarUrl" value="@avatarUrl" class="form-control-dark" placeholder="https://example.com/avatar.png" style="text-align: center;" />
+                </div>
+            </div>
+
+            <div style="margin-bottom: 16px;">
+                <label style="display: block; font-size: 14px; color: #94a3b8; margin-bottom: 6px;">Địa chỉ Email đăng nhập</label>
+                <input type="email" value="@Model.Email" disabled class="form-control-dark" style="color: #64748b;" />
+                <small style="color: #64748b; font-size: 12px; display: block; margin-top: 4px;">Tài khoản định danh Email không được phép thay đổi.</small>
+            </div>
+
+            <div class="form-group-grid">
+                <div>
+                    <label style="display: block; font-size: 14px; color: #94a3b8; margin-bottom: 6px;">Họ và tên chủ nuôi</label>
+                    <input type="text" name="FullName" id="txtFullName" value="@fullName" disabled required class="form-control-dark" />
+                </div>
+                <div>
+                    <label style="display: block; font-size: 14px; color: #94a3b8; margin-bottom: 6px;">Số điện thoại</label>
+                    <input type="text" name="PhoneNumber" id="txtPhoneNumber" value="@phoneNumber" disabled class="form-control-dark" />
+                </div>
+            </div>
+
+            <div class="form-group-grid">
+                <div>
+                    <label style="display: block; font-size: 14px; color: #94a3b8; margin-bottom: 6px;">Ngày tháng năm sinh</label>
+                    @{
+                        var dobStr = (profile != null && profile.DateOfBirth.HasValue) ? profile.DateOfBirth.Value.ToString("yyyy-MM-dd") : "";
+                    }
+                    <input type="date" name="DateOfBirth" id="txtDateOfBirth" value="@dobStr" disabled class="form-control-dark" />
+                </div>
+                <div>
+                    <label style="display: block; font-size: 14px; color: #94a3b8; margin-bottom: 6px;">Giới tính</label>
+                    @{
+                        var gender = profile != null ? profile.Gender : "";
+                    }
+                    <select name="Gender" id="ddlGender" disabled class="form-control-dark" style="height: 40px;">
+                        <option value="" @(string.IsNullOrEmpty(gender) ? "selected" : "")>Chưa thiết lập</option>
+                        <option value="Nam" @(gender == "Nam" ? "selected" : "")>Nam</option>
+                        <option value="Nữ" @(gender == "Nữ" ? "selected" : "")>Nữ</option>
+                        <option value="Khác" @(gender == "Khác" ? "selected" : "")>Khác</option>
+                    </select>
+                </div>
+            </div>
+
+            <div style="margin-bottom: 16px;">
+                <label style="display: block; font-size: 14px; color: #94a3b8; margin-bottom: 6px;">Địa chỉ thường trú</label>
+                <input type="text" name="Address" id="txtAddress" value="@(profile != null ? profile.Address : "")" disabled class="form-control-dark" placeholder="Số nhà, tên đường, khu phố..." />
+            </div>
+
+            <div style="margin-bottom: 24px;">
+                <label style="display: block; font-size: 14px; color: #94a3b8; margin-bottom: 6px;">Ghi chú về thú cưng nuôi</label>
+                <textarea name="Bio" id="txtBio" disabled class="form-control-dark" rows="3" placeholder="Thông tin lưu ý đặc biệt về các bé..." style="resize: none;">@(profile != null ? profile.Bio : "")</textarea>
+            </div>
+
+            <div id="profileActionGroup" style="display: none; gap: 12px; justify-content: flex-end;">
+                <button id="btnCancelEdit" type="button" style="background: transparent; color: #94a3b8; border: 1px solid #334155; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 14px;">
+                    Hủy bỏ
+                </button>
+                <button type="submit" style="background: @accentColor; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: 500;">
+                    Lưu thay đổi
+                </button>
+            </div>
+        }
+    </div>
+
+    @* KHỐI 2: ĐỔI MẬT KHẨU TÀI KHOẢN *@
+    <div class="profile-card-box" style="flex: 1; min-width: 300px; height: max-content;">
+        <div style="margin-bottom: 20px; border-bottom: 1px solid #334155; padding-bottom: 12px;">
+            <h3 style="font-size: 15px; font-weight: 600; color: #f43f5e; margin: 0; text-transform: uppercase; letter-spacing: 0.05em;">Đổi mật khẩu</h3>
+        </div>
+
+        @using (Html.BeginForm("ChangePassword", "Customer", FormMethod.Post))
+        {
+            @Html.AntiForgeryToken()
+
+            <div style="margin-bottom: 16px;">
+                <label style="display: block; font-size: 14px; color: #94a3b8; margin-bottom: 6px;">Mật khẩu hiện tại</label>
+                <input type="password" name="CurrentPassword" required class="form-control-dark" />
+            </div>
+
+            <div style="margin-bottom: 16px;">
+                <label style="display: block; font-size: 14px; color: #94a3b8; margin-bottom: 6px;">Mật khẩu mới</label>
+                <input type="password" name="NewPassword" required class="form-control-dark" />
+            </div>
+
+            <div style="margin-bottom: 24px;">
+                <label style="display: block; font-size: 14px; color: #94a3b8; margin-bottom: 6px;">Xác nhận mật khẩu mới</label>
+                <input type="password" name="ConfirmPassword" required class="form-control-dark" />
+            </div>
+
+            <button type="submit" style="background: #f43f5e; color: white; border: none; padding: 10px 16px; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: 500; width: 100%;">
+                Cập nhật mật khẩu mới
+            </button>
+        }
+    </div>
+
+</div>
+
+<script type="text/javascript">
+document.addEventListener("DOMContentLoaded", function () {
+    var btnEdit = document.getElementById('btnEditProfile');
+    var btnCancel = document.getElementById('btnCancelEdit');
+    var inputIds = ['txtFullName', 'txtPhoneNumber', 'txtDateOfBirth', 'ddlGender', 'txtAddress', 'txtBio', 'txtAvatarUrl'];
+
+    if (btnEdit) {
+        btnEdit.onclick = function () {
+            inputIds.forEach(function(id) {
+                var el = document.getElementById(id);
+                if (el) {
+                    el.disabled = false;
+                    el.style.borderColor = '@accentColor';
+                }
+            });
+
+            document.getElementById('avatarInputGroup').style.display = 'block';
+            document.getElementById('profileActionGroup').style.display = 'flex';
+            btnEdit.style.display = 'none';
+
+            // Lưu trạng thái cũ vào sessionStorage đề phòng người dùng ấn Hủy bỏ
+            inputIds.forEach(function(id) {
+                var el = document.getElementById(id);
+                if (el) window.sessionStorage.setItem('_old_' + id, el.value);
+            });
+
+            if(document.getElementById('txtFullName')) document.getElementById('txtFullName').focus();
+        };
+    }
+
+    if (btnCancel) {
+        btnCancel.onclick = function () {
+            inputIds.forEach(function(id) {
+                var el = document.getElementById(id);
+                if (el) {
+                    el.disabled = true;
+                    el.style.borderColor = '#334155';
+                    var oldVal = window.sessionStorage.getItem('_old_' + id);
+                    if (oldVal !== null) el.value = oldVal;
+                }
+            });
+
+            document.getElementById('avatarInputGroup').style.display = 'none';
+            document.getElementById('profileActionGroup').style.display = 'none';
+            btnEdit.style.display = 'block';
+        };
+    }
+});
+</script>

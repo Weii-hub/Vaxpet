@@ -1,0 +1,38 @@
+﻿@{ ViewBag.Title = "Thêm Vaccine mới"; }
+<link href="~/css/addvaccine.css" rel="stylesheet" type="text/css" />
+<main class="page-container">
+    <div class="row">
+        <div class="col-md-8 mx-auto">
+            <div class="ui-card">
+                <h2 class="text-brand mb-4">Thêm Vaccine mới</h2>
+                <form action="/Admin/Create" method="post">
+                    <!-- Chú ý: Trỏ về AdminController -->
+                    @Html.AntiForgeryToken()
+
+                    <div class="mb-3">
+                        <label class="form-label">Tên Vaccine</label>
+                        <input type="text" name="VaccineName" class="form-control" required>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Bệnh mục tiêu</label>
+                            <input type="text" name="DiseaseTarget" class="form-control" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Hãng sản xuất</label>
+                            <input type="text" name="Manufacturer" class="form-control" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label">Khoảng cách tiêm (ngày)</label>
+                        <input type="number" name="RecommendedInterval" class="form-control" required min="1">
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100">Lưu thông tin Vaccine</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>

@@ -1,0 +1,162 @@
+﻿@model IEnumerable<WebTiemPet.Models.VACCINES>
+@{
+    ViewBag.Title = "Tra cứu vaccine";
+    Layout = "~/Views/Shared/_VetLayout.cshtml";
+}
+<style>
+    .page-container {
+        padding: 24px;
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    .page-header h1 {
+        font-size: 20px;
+        font-weight: 700;
+        color: #f8fafc;
+        margin-bottom: 24px;
+    }
+
+    .filter-bar {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 16px;
+    }
+
+        .filter-bar input, .filter-bar select {
+            background: #0f172a;
+            border: 1px solid #334155;
+            color: white;
+            padding: 10px 16px;
+            border-radius: 8px;
+        }
+
+        .filter-bar input {
+            flex: 1;
+        }
+
+    .result-count {
+        color: #64748b;
+        font-size: 13px;
+        margin-bottom: 16px;
+    }
+
+    .data-table-wrapper {
+        background: #1e293b;
+        border: 1px solid #334155;
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+    .data-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+        .data-table th {
+            background: #0f172a;
+            color: #94a3b8;
+            font-size: 12px;
+            padding: 16px;
+            text-align: left;
+            text-transform: uppercase;
+        }
+
+        .data-table td {
+            padding: 16px;
+            border-bottom: 1px solid #334155;
+            font-size: 14px;
+        }
+
+        .data-table tr:hover {
+            background: #26364d;
+        }
+
+    .btn-action {
+        background: #6366f1;
+        color: white;
+        padding: 6px 12px;
+        border-radius: 6px;
+        font-size: 13px;
+        text-decoration: none;
+    }
+
+        .btn-action:hover {
+            opacity: 0.9;
+        }
+    .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        border: 0;
+    }
+</style>
+<div class="page-container">
+    <div class="page-header">
+        <h1>Tra cứu hồ sơ thú cưng</h1>
+    <div class="page-container">
+    <div class="page-header">
+        <h1>Tra cứu vaccine</h1>
+    </div>
+
+    <!-- Thanh lọc -->
+    <form method="get" action="@Url.Action("SearchVaccine", "Vet")" class="filter-bar">
+        <!-- Thêm id và label ẩn để thỏa mãn A11y & xóa cảnh báo Web:InputWithoutLabelCheck -->
+        <label for="vaccineQuery" class="sr-only">Tìm kiếm vaccine</label>
+        <input type="text" id="vaccineQuery" name="query" value="@ViewBag.CurrentQuery"
+               placeholder="Tìm theo tên vaccine, bệnh, hoặc nhà sản xuất..." />
+
+        <label for="statusSelect" class="sr-only">Lọc theo trạng thái</label>
+        <!-- Loại bỏ trực tiếp 'this' trong onchange để tránh lỗi TS2683 -->
+        <select id="statusSelect" name="status" onchange="submitForm(this)">
+            <option value="all" @(ViewBag.CurrentStatus == "all" ? "selected" : "")>Tất cả trạng thái</option>
+            @foreach (var statusOption in ViewBag.StatusOptions ?? new List<string>())
+            {
+                <option value="@statusOption" @(ViewBag.CurrentStatus == statusOption ? "selected" : "")>@statusOption</option>
+            }
+        </select>
+    </form>
+
+    <p class="result-count">Tìm thấy @ViewBag.StatusOptions?.Count ?? 0 vaccine</p>
+
+    <!-- Bảng dữ liệu -->
+    <div class="data-table-wrapper">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Tên Vaccine</th>
+                    <th>Bệnh Đích</th>
+                    <th>Nhà Sản Xuất</th>
+                    <th>Trạng Thái</th>
+                    <th class="text-right">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td class="font-medium">@item.VaccineName</td>
+                        <td>@(item.DiseaseTarget ?? "---")</td>
+                        <td>@(item.Manufacturer ?? "---")</td>
+                        <td>@(item.Status ?? "---")</td>
+                        <td class="text-right">
+                            <a href="@Url.Action("VaccineDetail", "Vet", new { id = item.VaccineID })"
+                               class="btn-action">Chi tiết</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+<script>
+    function submitForm(selectElement) {
+        if (selectElement && selectElement.form) {
+            selectElement.form.submit();
+        }
+    }
+</script>

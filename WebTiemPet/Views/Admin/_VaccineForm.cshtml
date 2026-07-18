@@ -1,0 +1,24 @@
+﻿@model WebTiemPet.Controllers.VaccineViewModel
+@using (Html.BeginForm("SaveVaccine", "Admin", FormMethod.Post, new { id = "vaccineForm" }))
+{
+    @Html.AntiForgeryToken()
+    @Html.HiddenFor(m => m.Id)
+    
+    <div class="mb-3">
+        <label>Tên Vắc-xin</label>
+        @Html.TextBoxFor(m => m.VaccineName, new { @class = "form-control", required = "required" })
+    </div>
+    <div class="mb-3">
+        <label>Bệnh mục tiêu</label>
+        @Html.TextBoxFor(m => m.DiseaseTarget, new { @class = "form-control", required = "required" })
+    </div>
+    <div class="mb-3">
+        <label>Hãng sản xuất</label>
+        @Html.TextBoxFor(m => m.Manufacturer, new { @class = "form-control", required = "required" })
+    </div>
+    <div class="mb-3">
+        <label>Khoảng cách (ngày)</label>
+        @Html.EditorFor(m => m.RecommendedInterval, new { htmlAttributes = new { @class = "form-control", type = "number" } })
+    </div>
+    <button type="submit" class="btn btn-primary w-100">Lưu thông tin</button>
+}

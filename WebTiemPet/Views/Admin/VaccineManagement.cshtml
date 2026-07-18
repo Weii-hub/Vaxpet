@@ -3,32 +3,11 @@
     ViewBag.Title = "Quản lý Vắc-xin";
     Layout = "~/Views/Shared/_AdminLayout.cshtml";
 }
-<style>
-    .dash-topbar {
-        background-color: #0f172a; /* Cùng tông với nền trang */
-        border-bottom: 1px solid #334155; /* Đường viền tối thay vì trắng/xám sáng */
-        padding: 1rem 2.5rem;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        color: #f1f5f9; /* Màu chữ sáng */
-    }
 
-        /* Tùy chỉnh thêm để chữ nhìn rõ hơn */
-        .dash-topbar .breadcrumb {
-            color: #94a3b8; /* Màu xám dịu cho đường dẫn */
-            font-size: 0.9rem;
-        }
-
-        .dash-topbar .current-page {
-            color: #ffffff; /* Màu trắng nổi bật cho trang hiện tại */
-            font-weight: 600;
-        }
-</style>
 <div class="stat-card">
     <div class="d-flex justify-content-between align-items-center mb-4">
-        <h5 class="m-0">Danh mục Vắc-xin</h5>
-        <button class="btn btn-sm btn-primary" onclick="openVaccineModal()">+ Thêm vắc-xin</button>
+        <h5 class="m-0 text-brand">Danh mục Vắc-xin</h5>
+        <button class="btn btn-primary" onclick="openVaccineModal()">+ Thêm vắc-xin</button>
     </div>
 
     <table class="table-custom">
@@ -36,7 +15,8 @@
             <tr>
                 <th>Tên Vắc-xin</th>
                 <th>Bệnh mục tiêu</th>
-                <th>Khoảng cách tiêm</th>
+                <th>Hãng sản xuất</th>
+                <th>Khoảng cách</th>
                 <th>Trạng thái</th>
                 <th>Thao tác</th>
             </tr>
@@ -45,12 +25,16 @@
             @foreach (var v in Model)
             {
                 <tr>
-                    <td><strong>@v.Name</strong><br><small class="text-muted">@v.Manufacturer</small></td>
-                    <td>@v.Disease</td>
+                    <td><strong>@v.VaccineName</strong></td>
+                    <td>@v.DiseaseTarget</td>
+                    <td>@v.Manufacturer</td>
                     <td>@v.RecommendedInterval ngày</td>
-                    <td><span class="badge @(v.Status == "ACTIVE" ? "bg-success" : "bg-secondary")">@v.Status</span></td>
+                    <td><span class="badge @(v.Status == "Active" ? "bg-success" : "bg-secondary")">@v.Status</span></td>
                     <td>
-                        <button class="btn btn-sm btn-outline-secondary" onclick="editVaccine(@Newtonsoft.Json.JsonConvert.SerializeObject(v))">Sửa</button>
+                        <button class="btn btn-sm btn-outline-secondary"
+                                onclick='editVaccine(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(v)))'>
+                            Sửa
+                        </button>
                     </td>
                 </tr>
             }
@@ -58,14 +42,40 @@
     </table>
 </div>
 
-@section Scripts {
-    <script>
-        function openVaccineModal(data = {}) {
-            // Logic mở Modal nhập liệu tại đây
-            console.log("Mở form cho:", data);
-        }
-        function editVaccine(v) {
-            openVaccineModal(v);
-        }
-    </script>
-}
+<div class="modal fade" id="vaccineModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalTitle"></h5>
+            </div>
+            <div class="modal-body">
+                <!-- Form phải có id="vaccineForm" -->
+                <form id="vaccineForm">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="Id" value="0" /> <!-- Dùng "Id" vì ViewModel của bạn dùng Id -->
+
+                    <div class="mb-3">
+                        <label>Tên Vắc-xin</label>
+                        <input type="text" name="VaccineName" class="form-control" required />
+                    </div>
+                    <div class="mb-3">
+                        <label>Bệnh mục tiêu</label>
+                        <input type="text" name="DiseaseTarget" class="form-control" required />
+                    </div>
+                    <div class="mb-3">
+                        <label>Hãng sản xuất</label>
+                        <input type="text" name="Manufacturer" class="form-control" required />
+                    </div>
+                    <div class="mb-3">
+                        <label>Khoảng cách (ngày)</label>
+                        <input type="number" name="RecommendedInterval" class="form-control" required />
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Lưu thông tin</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    @section Scripts {
+        <script src="@Url.Content("~/Scripts/vaccine.js")"></script>
+    }

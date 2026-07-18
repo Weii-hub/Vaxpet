@@ -115,8 +115,8 @@ namespace WebTiemPet.Controllers
             var vaccineList = db.VACCINES.Select(v => new VaccineViewModel
             {
                 Id = v.VaccineID,
-                Name = v.VaccineName,
-                Disease = v.DiseaseTarget,
+                VaccineName = v.VaccineName,      // Đã sửa
+                DiseaseTarget = v.DiseaseTarget,  // Đã sửa
                 Manufacturer = v.Manufacturer,
                 RecommendedInterval = v.RecommendedInterval,
                 Status = v.Status
@@ -140,22 +140,21 @@ namespace WebTiemPet.Controllers
             else
             {
                 entity = db.VACCINES.Find(model.Id);
-                if (entity == null) return Json(new { success = false });
+                if (entity == null) return Json(new { success = false, message = "Không tìm thấy" });
             }
 
-            entity.VaccineName = model.Name;
-            entity.DiseaseTarget = model.Disease;
+            // SỬA CÁC DÒNG NÀY ĐỂ KHỚP VỚI VIEWMODEL
+            entity.VaccineName = model.VaccineName;       // Đã sửa từ model.Name
+            entity.DiseaseTarget = model.DiseaseTarget;   // Đã sửa từ model.Disease
             entity.Manufacturer = model.Manufacturer;
             entity.RecommendedInterval = model.RecommendedInterval;
-            entity.Status = model.Status;
+            entity.Status = model.Status ?? "Active"; // Gán mặc định nếu status null
 
             db.SaveChanges();
             LogActivity(isNew ? "CREATE_VACCINE" : "UPDATE_VACCINE", "VACCINES", entity.VaccineID, entity.VaccineName);
-            db.SaveChanges();
 
             return Json(new { success = true });
         }
-
         #endregion
 
         #region 4. TRA CỨU HỒ SƠ THÚ CƯNG
@@ -234,6 +233,50 @@ namespace WebTiemPet.Controllers
 
             return View(result);
         }
+        public ActionResult VaccineForm(int? id)
+        {
+            var model = new VaccineViewModel();
+            if (id.HasValue)
+            {
+                var v = db.VACCINES.Find(id);
+                if (v != null)
+                {
+                    model = new VaccineViewModel
+                    {
+                        Id = v.VaccineID,
+                        VaccineName = v.VaccineName,
+                        DiseaseTarget = v.DiseaseTarget,
+                        Manufacturer = v.Manufacturer,
+                        RecommendedInterval = v.RecommendedInterval,
+                        Status = v.Status
+                    };
+                }
+            }
+            return PartialView("_VaccineForm", model); // Tạo file này trong Views/Admin/
+        }
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult Create(VaccineViewModel model)
+        {
+            if (!ModelState.IsValid) return View(model);
+
+            var vaccine = new VACCINES
+            {
+                VaccineName = model.VaccineName,
+                DiseaseTarget = model.DiseaseTarget,
+                Manufacturer = model.Manufacturer,
+                RecommendedInterval = model.RecommendedInterval,
+                Status = "Active" // Mặc định trạng thái khi tạo mới
+            };
+
+            db.VACCINES.Add(vaccine);
+            db.SaveChanges();
+
+            // Ghi log hoạt động
+            LogActivity("CREATE_VACCINE", "VACCINES", vaccine.VaccineID, vaccine.VaccineName);
+
+            return RedirectToAction("VaccineManagement"); // Điều hướng về trang danh sách
+        }
 
         public ActionResult AdminProfile()
         {
@@ -288,7 +331,7 @@ namespace WebTiemPet.Controllers
         }
     }
 
-    // ── ViewModels ─────────────────────────────
+
     public class UserViewModel
     {
         public int Id { get; set; }
@@ -303,8 +346,8 @@ namespace WebTiemPet.Controllers
     public class VaccineViewModel
     {
         public int Id { get; set; }
-        public string Name { get; set; }
-        public string Disease { get; set; }
+        public string VaccineName { get; set; }      // Phải có dòng này
+        public string DiseaseTarget { get; set; }          // Cần trùng với code dòng 119
         public string Manufacturer { get; set; }
         public int RecommendedInterval { get; set; }
         public string Status { get; set; }

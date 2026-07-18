@@ -12,6 +12,30 @@
     <Property Name="Detail" Type="nvarchar" MaxLength="500" />
     <Property Name="CreatedAt" Type="datetime" Nullable="false" />
   </EntityType>
+  <EntityType Name="ADMIN_PROFILES">
+    <Key>
+      <PropertyRef Name="AdminID" />
+    </Key>
+    <Property Name="AdminID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+    <Property Name="UserID" Type="int" Nullable="false" />
+    <Property Name="FullName" Type="nvarchar" MaxLength="100" Nullable="false" />
+    <Property Name="EmployeeCode" Type="nvarchar" MaxLength="50" />
+    <Property Name="Department" Type="nvarchar" MaxLength="100" />
+    <Property Name="PhoneNumber" Type="nvarchar" MaxLength="20" />
+    <Property Name="CreatedAt" Type="datetime" />
+  </EntityType>
+  <EntityType Name="APPOINTMENTS">
+    <Key>
+      <PropertyRef Name="AppointmentID" />
+    </Key>
+    <Property Name="AppointmentID" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+    <Property Name="PetID" Type="int" />
+    <Property Name="VetID" Type="int" />
+    <Property Name="AppointmentDate" Type="datetime" />
+    <Property Name="Purpose" Type="nvarchar" MaxLength="255" />
+    <Property Name="Status" Type="nvarchar" MaxLength="30" />
+    <Property Name="CreatedAt" Type="datetime" />
+  </EntityType>
   <EntityType Name="PETS">
     <Key>
       <PropertyRef Name="PetID" />
@@ -96,6 +120,7 @@
     <Property Name="InjectionDate" Type="date" Nullable="false" />
     <Property Name="BatchNumber" Type="varchar" MaxLength="50" Nullable="false" />
     <Property Name="ReactionNote" Type="nvarchar" MaxLength="255" />
+    <Property Name="AppointmentID" Type="int" />
   </EntityType>
   <EntityType Name="VACCINES">
     <Key>
@@ -124,7 +149,47 @@
     <Property Name="PhoneNumber" Type="nvarchar" MaxLength="20" />
     <Property Name="Specialization" Type="nvarchar" MaxLength="255" />
     <Property Name="UpdatedAt" Type="datetime" />
+    <Property Name="LicenseDate" Type="date" />
+    <Property Name="ExperienceYears" Type="int" />
+    <Property Name="IsVerified" Type="bit" />
+    <Property Name="Description" Type="nvarchar(max)" />
   </EntityType>
+  <Association Name="FK__ADMIN_PRO__UserI__47A6A41B">
+    <End Role="USERS" Type="Self.USERS" Multiplicity="1" />
+    <End Role="ADMIN_PROFILES" Type="Self.ADMIN_PROFILES" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="USERS">
+        <PropertyRef Name="UserID" />
+      </Principal>
+      <Dependent Role="ADMIN_PROFILES">
+        <PropertyRef Name="UserID" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK__APPOINTME__PetID__3C34F16F">
+    <End Role="PETS" Type="Self.PETS" Multiplicity="0..1" />
+    <End Role="APPOINTMENTS" Type="Self.APPOINTMENTS" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="PETS">
+        <PropertyRef Name="PetID" />
+      </Principal>
+      <Dependent Role="APPOINTMENTS">
+        <PropertyRef Name="PetID" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK__APPOINTME__VetID__3D2915A8">
+    <End Role="VET_PROFILES" Type="Self.VET_PROFILES" Multiplicity="0..1" />
+    <End Role="APPOINTMENTS" Type="Self.APPOINTMENTS" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="VET_PROFILES">
+        <PropertyRef Name="VetID" />
+      </Principal>
+      <Dependent Role="APPOINTMENTS">
+        <PropertyRef Name="VetID" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
   <Association Name="FK__USER_PROF__UserI__10566F31">
     <End Role="USERS" Type="Self.USERS" Multiplicity="1">
       <OnDelete Action="Cascade" />
@@ -148,6 +213,18 @@
       </Principal>
       <Dependent Role="ACTIVITY_LOGS">
         <PropertyRef Name="UserID" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_Logs_Appointments">
+    <End Role="APPOINTMENTS" Type="Self.APPOINTMENTS" Multiplicity="0..1" />
+    <End Role="VACCINATION_LOGS" Type="Self.VACCINATION_LOGS" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="APPOINTMENTS">
+        <PropertyRef Name="AppointmentID" />
+      </Principal>
+      <Dependent Role="VACCINATION_LOGS">
+        <PropertyRef Name="AppointmentID" />
       </Dependent>
     </ReferentialConstraint>
   </Association>
@@ -249,6 +326,8 @@
   </Association>
   <EntityContainer Name="PetVaccinationDBModelStoreContainer">
     <EntitySet Name="ACTIVITY_LOGS" EntityType="Self.ACTIVITY_LOGS" Schema="dbo" store:Type="Tables" />
+    <EntitySet Name="ADMIN_PROFILES" EntityType="Self.ADMIN_PROFILES" Schema="dbo" store:Type="Tables" />
+    <EntitySet Name="APPOINTMENTS" EntityType="Self.APPOINTMENTS" Schema="dbo" store:Type="Tables" />
     <EntitySet Name="PETS" EntityType="Self.PETS" Schema="dbo" store:Type="Tables" />
     <EntitySet Name="REMINDERS_SCHEDULE" EntityType="Self.REMINDERS_SCHEDULE" Schema="dbo" store:Type="Tables" />
     <EntitySet Name="ROLES" EntityType="Self.ROLES" Schema="dbo" store:Type="Tables" />
@@ -258,6 +337,18 @@
     <EntitySet Name="VACCINATION_LOGS" EntityType="Self.VACCINATION_LOGS" Schema="dbo" store:Type="Tables" />
     <EntitySet Name="VACCINES" EntityType="Self.VACCINES" Schema="dbo" store:Type="Tables" />
     <EntitySet Name="VET_PROFILES" EntityType="Self.VET_PROFILES" Schema="dbo" store:Type="Tables" />
+    <AssociationSet Name="FK__ADMIN_PRO__UserI__47A6A41B" Association="Self.FK__ADMIN_PRO__UserI__47A6A41B">
+      <End Role="USERS" EntitySet="USERS" />
+      <End Role="ADMIN_PROFILES" EntitySet="ADMIN_PROFILES" />
+    </AssociationSet>
+    <AssociationSet Name="FK__APPOINTME__PetID__3C34F16F" Association="Self.FK__APPOINTME__PetID__3C34F16F">
+      <End Role="PETS" EntitySet="PETS" />
+      <End Role="APPOINTMENTS" EntitySet="APPOINTMENTS" />
+    </AssociationSet>
+    <AssociationSet Name="FK__APPOINTME__VetID__3D2915A8" Association="Self.FK__APPOINTME__VetID__3D2915A8">
+      <End Role="VET_PROFILES" EntitySet="VET_PROFILES" />
+      <End Role="APPOINTMENTS" EntitySet="APPOINTMENTS" />
+    </AssociationSet>
     <AssociationSet Name="FK__USER_PROF__UserI__10566F31" Association="Self.FK__USER_PROF__UserI__10566F31">
       <End Role="USERS" EntitySet="USERS" />
       <End Role="USER_PROFILES" EntitySet="USER_PROFILES" />
@@ -265,6 +356,10 @@
     <AssociationSet Name="FK_ACTIVITY_LOGS_USERS" Association="Self.FK_ACTIVITY_LOGS_USERS">
       <End Role="USERS" EntitySet="USERS" />
       <End Role="ACTIVITY_LOGS" EntitySet="ACTIVITY_LOGS" />
+    </AssociationSet>
+    <AssociationSet Name="FK_Logs_Appointments" Association="Self.FK_Logs_Appointments">
+      <End Role="APPOINTMENTS" EntitySet="APPOINTMENTS" />
+      <End Role="VACCINATION_LOGS" EntitySet="VACCINATION_LOGS" />
     </AssociationSet>
     <AssociationSet Name="FK_LOGS_PETS" Association="Self.FK_LOGS_PETS">
       <End Role="PETS" EntitySet="PETS" />
