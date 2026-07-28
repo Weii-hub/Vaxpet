@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNet.Identity;
+using Microsoft.AspNet.Identity;
 using System;
 using System.Linq;
 using System.Security.Cryptography;
@@ -66,6 +66,39 @@ namespace WebTiemPet.Controllers
             Session["RoleID"] = user.RoleID;
             Session["RoleName"] = roleName;
             Session["PhoneNumber"] = user.PhoneNumber;
+
+            if (user.RoleID == 2)
+            {
+                var vetProfile = db.VET_PROFILES.FirstOrDefault(vp => vp.UserID == user.UserID);
+                if (vetProfile == null)
+                {
+                    vetProfile = new VET_PROFILES
+                    {
+                        UserID = user.UserID,
+                        FullName = user.FullName ?? "Bác sĩ thú y",
+                        PhoneNumber = user.PhoneNumber ?? "",
+                        ClinicName = "Phòng khám thú y",
+                        LicenseNumber = "BS-" + user.UserID + "-" + Guid.NewGuid().ToString().Substring(0, 4).ToUpper(),
+                        ClinicAddress = "",
+                        Specialization = "Đa khoa",
+                        Address = "",
+                        Bio = "",
+                        AvatarUrl = "",
+                        UpdatedAt = DateTime.Now
+                    };
+                    db.VET_PROFILES.Add(vetProfile);
+                    db.SaveChanges();
+                }
+                Session["VetID"] = vetProfile.VetID;
+                if (!string.IsNullOrEmpty(vetProfile.AvatarUrl))
+                {
+                    Session["AvatarUrl"] = vetProfile.AvatarUrl;
+                }
+                if (!string.IsNullOrEmpty(vetProfile.FullName))
+                {
+                    Session["FullName"] = vetProfile.FullName;
+                }
+            }
 
             if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
                 return Redirect(returnUrl);

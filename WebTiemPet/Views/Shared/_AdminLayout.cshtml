@@ -1,4 +1,4 @@
-﻿@{
+@{
     string currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
     var fullName = Session["FullName"]?.ToString() ?? "Quản trị viên";
     var initial = fullName.Length > 0 ? fullName[0].ToString().ToUpper() : "A";
@@ -319,6 +319,8 @@
 
     </div>
 
+    <script src="~/Scripts/jquery-3.7.1.min.js"></script>
+    <script src="~/Scripts/bootstrap.bundle.min.js"></script>
     @RenderSection("Scripts", required: false)
 </body>
 </html>

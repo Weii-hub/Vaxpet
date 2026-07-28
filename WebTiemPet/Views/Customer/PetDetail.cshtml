@@ -1,4 +1,4 @@
-﻿@model WebTiemPet.Models.PETS
+@model WebTiemPet.Models.PETS
 @{
     ViewBag.Title = "Chi tiết hồ sơ thú cưng";
     Layout = null;
@@ -44,41 +44,60 @@
 
         <div class="pet-card">
             <h3 style="font-size: 16px; font-weight: 700; color: #fff; margin-top: 0; margin-bottom: 16px; display: flex; align-items: center; gap: 8px;">
-                <span style="width: 8px; height: 8px; background-color: #f59e0b; border-radius: 50%;"></span> Lịch nhắc hẹn tiêm sắp tới
+                <span style="width: 8px; height: 8px; background-color: #f59e0b; border-radius: 50%;"></span> Lịch nhắc hẹn tiêm / Tái khám tiếp theo
             </h3>
 
-            @if (Model.REMINDERS_SCHEDULE == null || !Model.REMINDERS_SCHEDULE.Any())
+            @{
+                var pendingReminders = Model.REMINDERS_SCHEDULE?
+                    .Where(r => r.Status != null && r.Status.Trim().ToUpper() != "COMPLETED")
+                    .OrderBy(r => r.ScheduledDate)
+                    .ToList();
+            }
+
+            @if (pendingReminders == null || !pendingReminders.Any())
             {
                 <div style="text-align: center; padding: 40px 16px; border: 1px dashed #334155; border-radius: 8px; color: #64748b; font-size: 14px;">
-                    Chưa có lịch hẹn tiêm nào được thiết lập.
+                    Chưa có lịch hẹn tái khám nào được thiết lập.
                 </div>
             }
             else
             {
                 <div style="display: flex; flex-direction: column; gap: 12px;">
-                    @foreach (WebTiemPet.Models.REMINDERS_SCHEDULE r in Model.REMINDERS_SCHEDULE)
+                    @foreach (WebTiemPet.Models.REMINDERS_SCHEDULE r in pendingReminders)
                     {
+                        string statusUpper = r.Status?.Trim().ToUpper() ?? "PENDING";
+                        bool isAwaiting = statusUpper == "AWAITING_CONFIRM";
+
                         <div style="background-color: #0B0F19; padding: 14px; border-radius: 8px; border: 1px solid #1e293b; display: flex; justify-content: space-between; align-items: center; gap: 12px;">
                             <div>
                                 <p style="font-size: 14px; font-weight: 500; color: #f1f5f9; margin: 0 0 4px 0;">
                                     @(r.VACCINES != null ? r.VACCINES.VaccineName : "Vắc-xin phòng bệnh")
                                 </p>
                                 <p style="font-size: 12px; color: #64748b; margin: 0;">
-                                    Ngày hẹn tiêm: <span style="color: #f59e0b;">@r.ScheduledDate.ToString("dd/MM/yyyy")</span>
+                                    📅 Ngày hẹn tái khám: <span style="color: #f59e0b; font-weight: 600;">@r.ScheduledDate.ToString("dd/MM/yyyy")</span>
                                 </p>
                             </div>
 
                             <div style="display: flex; align-items: center; gap: 12px;">
-                                <span class="pet-badge badge-amber" style="font-family: monospace; white-space: nowrap;">
-                                    @r.Status
-                                </span>
+                                @if (isAwaiting)
+                                {
+                                    <span class="pet-badge badge-amber" style="white-space: nowrap; background: rgba(217,119,6,0.15); color: #fbbf24; border: 1px solid rgba(217,119,6,0.3);">
+                                        🔔 Chờ bác sĩ duyệt
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="pet-badge badge-amber" style="white-space: nowrap; background: rgba(37,99,235,0.15); color: #60a5fa; border: 1px solid rgba(37,99,235,0.3);">
+                                        ⏳ Chờ tiêm tái khám
+                                    </span>
+                                }
 
-                                @if (r.Status != null && r.Status.Trim().ToUpper() == "PENDING")
+                                @if (statusUpper == "PENDING" || isAwaiting)
                                 {
                                     using (Html.BeginForm("DeleteSchedule", "Schedule", new { id = r.ReminderID }, FormMethod.Post, new { style = "margin:0;", onsubmit = "return confirm('Bạn có chắc chắn muốn hủy lịch hẹn tiêm này không?');" }))
                                     {
                                         @Html.AntiForgeryToken()
-                                        <button type="submit" style="background-color: #ef4444; color: #fff; border: none; padding: 6px 12px; font-size: 12px; font-weight: 600; border-radius: 6px; cursor: pointer; transition: background-color 0.2s; white-space: nowrap;">
+                                        <button type="submit" style="background-color: #ef4444; color: #fff; border: none; padding: 6px 12px; font-size: 12px; font-weight: 600; border-radius: 6px; cursor: pointer; white-space: nowrap;">
                                             Hủy lịch
                                         </button>
                                     }
@@ -104,19 +123,24 @@
             else
             {
                 <div style="display: flex; flex-direction: column; gap: 12px;">
-                    @foreach (WebTiemPet.Models.VACCINATION_LOGS log in Model.VACCINATION_LOGS)
+                    @foreach (WebTiemPet.Models.VACCINATION_LOGS log in Model.VACCINATION_LOGS.OrderByDescending(l => l.InjectionDate))
                     {
+                        string doctorName = log.VET_PROFILES != null ? (!string.IsNullOrEmpty(log.VET_PROFILES.FullName) ? log.VET_PROFILES.FullName : "Bác sĩ thú y") : "Phòng khám";
+
                         <div style="background-color: #0B0F19; padding: 14px; border-radius: 8px; border: 1px solid #1e293b; display: flex; justify-content: space-between; align-items: center; gap: 12px;">
                             <div>
                                 <p style="font-size: 14px; font-weight: 500; color: #f1f5f9; margin: 0 0 4px 0;">
                                     @(log.VACCINES != null ? log.VACCINES.VaccineName : "Vắc-xin")
                                 </p>
-                                <p style="font-size: 12px; color: #64748b; margin: 0;">
-                                    Ngày tiêm: @log.InjectionDate.ToString("dd/MM/yyyy")
+                                <p style="font-size: 12px; color: #94a3b8; margin: 0 0 2px 0;">
+                                    📅 Ngày tiêm: <span style="color: #4ade80; font-weight: 600;">@log.InjectionDate.ToString("dd/MM/yyyy")</span> | 🏷️ Lô: @(log.BatchNumber ?? "LOT-DEFAULT")
+                                </p>
+                                <p style="font-size: 11px; color: #64748b; margin: 0;">
+                                    👨‍⚕️ Bác sĩ thực hiện: <span style="color: #38bdf8;">BS. @doctorName</span>
                                 </p>
                             </div>
-                            <span class="pet-badge badge-emerald" style="font-family: monospace; white-space: nowrap;">
-                                Đã tiêm
+                            <span class="pet-badge badge-emerald" style="white-space: nowrap; background: rgba(16,185,129,0.15); color: #34d399; border: 1px solid rgba(16,185,129,0.3);">
+                                ✅ Đã tiêm xong
                             </span>
                         </div>
                     }

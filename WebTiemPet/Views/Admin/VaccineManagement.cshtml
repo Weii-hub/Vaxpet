@@ -1,14 +1,90 @@
-﻿@model IEnumerable<WebTiemPet.Controllers.VaccineViewModel>
+@model IEnumerable<WebTiemPet.Controllers.VaccineViewModel>
 @{
     ViewBag.Title = "Quản lý Vắc-xin";
     Layout = "~/Views/Shared/_AdminLayout.cshtml";
 }
 
+<style>
+    .modal-content {
+        background-color: #1e293b !important;
+        border: 1px solid #334155 !important;
+        border-radius: 12px !important;
+        color: #f8fafc !important;
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5) !important;
+    }
+    .modal-header {
+        border-bottom: 1px solid #334155 !important;
+        padding: 18px 24px !important;
+    }
+    .modal-title {
+        color: #38bdf8 !important;
+        font-weight: 700 !important;
+        font-size: 1.15rem !important;
+    }
+    .btn-close-dark {
+        background: transparent;
+        border: none;
+        color: #94a3b8;
+        font-size: 1.5rem;
+        cursor: pointer;
+        line-height: 1;
+    }
+    .btn-close-dark:hover {
+        color: #ffffff;
+    }
+    .modal-body {
+        padding: 24px !important;
+    }
+    .modal-body label {
+        color: #cbd5e1 !important;
+        font-weight: 600 !important;
+        font-size: 0.875rem !important;
+        margin-bottom: 6px !important;
+        display: block;
+    }
+    .modal-body .form-control {
+        background-color: #0f172a !important;
+        border: 1px solid #334155 !important;
+        color: #f8fafc !important;
+        border-radius: 8px !important;
+        padding: 10px 14px !important;
+    }
+    .modal-body .form-control:focus {
+        border-color: #38bdf8 !important;
+        box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2) !important;
+        outline: none;
+    }
+    .btn-submit-modal {
+        background-color: #10b981 !important;
+        border: none !important;
+        color: #ffffff !important;
+        font-weight: 600 !important;
+        padding: 12px !important;
+        border-radius: 8px !important;
+        margin-top: 10px !important;
+        width: 100%;
+        cursor: pointer;
+        transition: background-color 0.2s !important;
+    }
+    .btn-submit-modal:hover {
+        background-color: #059669 !important;
+    }
+</style>
+
 <div class="stat-card">
     <div class="d-flex justify-content-between align-items-center mb-4">
-        <h5 class="m-0 text-brand">Danh mục Vắc-xin</h5>
-        <button class="btn btn-primary" onclick="openVaccineModal()">+ Thêm vắc-xin</button>
+        <h5 class="m-0 text-brand" style="color: #38bdf8; font-weight: 700;">💉 Danh mục Vắc-xin</h5>
+        <button class="btn btn-primary" onclick="openVaccineModal()" style="background: #10b981; border: none; font-weight: 600; padding: 8px 16px; border-radius: 8px;">
+            + Thêm vắc-xin mới
+        </button>
     </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div style="background: #16a34a; color: white; padding: 12px 16px; border-radius: 8px; margin-bottom: 20px;">
+            @TempData["SuccessMessage"]
+        </div>
+    }
 
     <table class="table-custom">
         <thead>
@@ -16,24 +92,28 @@
                 <th>Tên Vắc-xin</th>
                 <th>Bệnh mục tiêu</th>
                 <th>Hãng sản xuất</th>
-                <th>Khoảng cách</th>
+                <th>Khoảng cách tiêm</th>
                 <th>Trạng thái</th>
-                <th>Thao tác</th>
+                <th style="text-align: right;">Thao tác</th>
             </tr>
         </thead>
         <tbody>
             @foreach (var v in Model)
             {
                 <tr>
-                    <td><strong>@v.VaccineName</strong></td>
-                    <td>@v.DiseaseTarget</td>
+                    <td><strong style="color: #f8fafc;">@v.VaccineName</strong></td>
+                    <td><span style="color: #38bdf8;">@v.DiseaseTarget</span></td>
                     <td>@v.Manufacturer</td>
                     <td>@v.RecommendedInterval ngày</td>
-                    <td><span class="badge @(v.Status == "Active" ? "bg-success" : "bg-secondary")">@v.Status</span></td>
                     <td>
-                        <button class="btn btn-sm btn-outline-secondary"
+                        <span class="badge @(v.Status == "Active" ? "bg-success" : "bg-secondary")" style="padding: 4px 10px; border-radius: 6px;">
+                            @(v.Status == "Active" ? "Đang sử dụng" : "Tạm ngưng")
+                        </span>
+                    </td>
+                    <td style="text-align: right;">
+                        <button class="btn btn-sm btn-outline-secondary" style="border-color: #334155; color: #94a3b8;"
                                 onclick='editVaccine(@Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(v)))'>
-                            Sửa
+                            ✏️ Sửa
                         </button>
                     </td>
                 </tr>
@@ -42,40 +122,41 @@
     </table>
 </div>
 
-<div class="modal fade" id="vaccineModal" tabindex="-1">
-    <div class="modal-dialog">
+<div class="modal fade" id="vaccineModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="modalTitle"></h5>
+            <div class="modal-header d-flex justify-content-between align-items-center">
+                <h5 class="modal-title" id="modalTitle">Thêm Vắc-xin mới</h5>
+                <button type="button" class="btn-close-dark" data-bs-dismiss="modal" aria-label="Close" onclick="$('#vaccineModal').modal('hide');">&times;</button>
             </div>
             <div class="modal-body">
-                <!-- Form phải có id="vaccineForm" -->
-                <form id="vaccineForm">
+                <form id="vaccineForm" action="/Admin/SaveVaccine" method="post">
                     @Html.AntiForgeryToken()
-                    <input type="hidden" name="Id" value="0" /> <!-- Dùng "Id" vì ViewModel của bạn dùng Id -->
+                    <input type="hidden" name="Id" value="0" />
 
                     <div class="mb-3">
                         <label>Tên Vắc-xin</label>
-                        <input type="text" name="VaccineName" class="form-control" required />
+                        <input type="text" name="VaccineName" class="form-control" placeholder="Ví dụ: Rabisin, Vanguard 7..." required />
                     </div>
                     <div class="mb-3">
                         <label>Bệnh mục tiêu</label>
-                        <input type="text" name="DiseaseTarget" class="form-control" required />
+                        <input type="text" name="DiseaseTarget" class="form-control" placeholder="Ví dụ: Bệnh dại, Care, Parvo..." required />
                     </div>
                     <div class="mb-3">
                         <label>Hãng sản xuất</label>
-                        <input type="text" name="Manufacturer" class="form-control" required />
+                        <input type="text" name="Manufacturer" class="form-control" placeholder="Ví dụ: Zoetis, Boehringer Ingelheim..." required />
                     </div>
                     <div class="mb-3">
-                        <label>Khoảng cách (ngày)</label>
-                        <input type="number" name="RecommendedInterval" class="form-control" required />
+                        <label>Khoảng cách tiêm chủng (ngày)</label>
+                        <input type="number" name="RecommendedInterval" class="form-control" placeholder="Ví dụ: 30 hoặc 365" required min="1" />
                     </div>
-                    <button type="submit" class="btn btn-primary w-100">Lưu thông tin</button>
+                    <button type="submit" class="btn-submit-modal">💾 Lưu thông tin Vắc-xin</button>
                 </form>
             </div>
         </div>
     </div>
+</div>
 
-    @section Scripts {
-        <script src="@Url.Content("~/Scripts/vaccine.js")"></script>
-    }
+@section Scripts {
+    <script src="@Url.Content("~/Scripts/vaccine.js")"></script>
+}

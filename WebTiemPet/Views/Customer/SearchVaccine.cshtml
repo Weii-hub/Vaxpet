@@ -1,0 +1,148 @@
+@model IEnumerable<WebTiemPet.Models.VACCINES>
+@{
+    Layout = "~/Views/Shared/_CustomerLayout.cshtml";
+    ViewBag.Title = "Tra cứu danh mục Vắc-xin";
+    string currentQuery = ViewBag.CurrentQuery as string ?? "";
+    int totalCount = ViewBag.TotalCount ?? 0;
+}
+
+<style>
+    .search-card {
+        background: #1e293b;
+        border-radius: 12px;
+        padding: 20px;
+        border: 1px solid #334155;
+        margin-bottom: 24px;
+    }
+    .search-form {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+    .search-input {
+        flex: 1;
+        min-width: 280px;
+        background: #0f172a;
+        border: 1px solid #334155;
+        color: white;
+        padding: 10px 16px;
+        border-radius: 8px;
+        font-size: 14px;
+    }
+    .search-input:focus {
+        border-color: #0284c7;
+        outline: none;
+    }
+    .btn-search {
+        background: #0284c7;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        font-size: 14px;
+    }
+    .btn-search:hover {
+        background: #0369a1;
+    }
+    .vaccine-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 16px;
+    }
+    .vaccine-card {
+        background: #1e293b;
+        border: 1px solid #334155;
+        border-radius: 12px;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 12px;
+        transition: transform 0.2s, border-color 0.2s;
+    }
+    .vaccine-card:hover {
+        transform: translateY(-2px);
+        border-color: #0284c7;
+    }
+    .vaccine-title {
+        font-size: 16px;
+        font-weight: 700;
+        color: #38bdf8;
+        margin: 0 0 6px 0;
+    }
+    .vaccine-meta {
+        font-size: 13px;
+        color: #94a3b8;
+        line-height: 1.6;
+    }
+    .vaccine-meta strong {
+        color: #f1f5f9;
+    }
+    .badge-interval {
+        background: rgba(16, 185, 129, 0.15);
+        color: #34d399;
+        border: 1px solid rgba(16, 185, 129, 0.3);
+        padding: 4px 10px;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        display: inline-block;
+    }
+</style>
+
+<div class="page-container">
+    <div style="margin-bottom: 20px;">
+        <h1 style="font-size: 22px; font-weight: bold; color: #f8fafc; margin: 0;">💉 Danh mục Vắc-xin phòng bệnh</h1>
+        <p style="color: #94a3b8; font-size: 14px; margin: 4px 0 0 0;">Tra cứu thông tin chi tiết các loại vắc-xin, bệnh phòng ngừa và khoảng cách tiêm nhắc lại cho thú cưng.</p>
+    </div>
+
+    <!-- Search Bar -->
+    <div class="search-card">
+        @using (Html.BeginForm("SearchVaccine", "Customer", FormMethod.Get, new { @class = "search-form" }))
+        {
+            <input type="text" name="query" value="@currentQuery" class="search-input" placeholder="Nhập tên vắc-xin, phòng bệnh (dại, 5 bệnh...) hoặc hãng sản xuất..." />
+            <button type="submit" class="btn-search">🔍 Tìm kiếm</button>
+            if (!string.IsNullOrWhiteSpace(currentQuery))
+            {
+                <a href="@Url.Action("SearchVaccine", "Customer")" style="color: #94a3b8; font-size: 13px; text-decoration: underline;">Xóa lọc</a>
+            }
+        }
+    </div>
+
+    <div style="margin-bottom: 16px; color: #94a3b8; font-size: 14px;">
+        Tìm thấy <strong style="color: #38bdf8;">@totalCount</strong> loại vắc-xin.
+    </div>
+
+    @if (Model != null && Model.Any())
+    {
+        <div class="vaccine-grid">
+            @foreach (var vaccine in Model)
+            {
+                <div class="vaccine-card">
+                    <div>
+                        <h3 class="vaccine-title">💉 @vaccine.VaccineName</h3>
+                        <div class="vaccine-meta">
+                            <div>🛡️ Phòng bệnh: <strong>@(vaccine.DiseaseTarget ?? "Đa bệnh")</strong></div>
+                            <div>🏢 Nhà sản xuất: <strong>@(string.IsNullOrWhiteSpace(vaccine.Manufacturer) ? "Hãng vắc-xin uy tín" : vaccine.Manufacturer)</strong></div>
+                        </div>
+                    </div>
+                    <div style="border-top: 1px solid #334155; padding-top: 12px; display: flex; justify-content: space-between; align-items: center;">
+                        <span class="badge-interval">
+                            ⏱️ Nhắc tiêm: @(vaccine.RecommendedInterval > 0 ? $"{vaccine.RecommendedInterval} ngày" : "Theo chỉ định bác sĩ")
+                        </span>
+                        <a href="@Url.Action("PetList", "Customer")" style="color: #38bdf8; text-decoration: none; font-size: 13px; font-weight: 500;">Đặt lịch tiêm &rarr;</a>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div style="text-align: center; padding: 60px 20px; background: #1e293b; border-radius: 12px; border: 1px dashed #334155; color: #64748b;">
+            Không tìm thấy loại vắc-xin nào phù hợp với từ khóa "@currentQuery".
+        </div>
+    }
+</div>

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Data.Entity;
 using System.Linq;
@@ -16,6 +16,31 @@ namespace WebTiemPet.Controllers
         public ActionResult OverviewReport()
         {
             var today = DateTime.Today;
+            var logsList = db.VACCINATION_LOGS.ToList();
+            var vaccinesList = db.VACCINES.ToList();
+
+            var monthlyStats = new List<MonthlyVaccinationStat>();
+            for (int i = 5; i >= 0; i--)
+            {
+                var targetMonth = today.AddMonths(-i);
+                int count = logsList.Count(l => l.InjectionDate.Year == targetMonth.Year && l.InjectionDate.Month == targetMonth.Month);
+                monthlyStats.Add(new MonthlyVaccinationStat
+                {
+                    MonthName = $"Tháng {targetMonth.Month}/{targetMonth.Year}",
+                    CompletedCount = count
+                });
+            }
+
+            var vaccineDistribution = logsList
+                .GroupBy(l => l.VaccineID)
+                .Select(g => new VaccineUsageStat
+                {
+                    VaccineName = vaccinesList.FirstOrDefault(v => v.VaccineID == g.Key)?.VaccineName ?? "Vắc-xin",
+                    UsageCount = g.Count()
+                })
+                .OrderByDescending(v => v.UsageCount)
+                .Take(5)
+                .ToList();
 
             var model = new DashboardViewModel
             {
@@ -24,13 +49,15 @@ namespace WebTiemPet.Controllers
                 VaccineStock = db.VACCINES.Count(),
                 AppointmentsToday = db.VACCINATION_LOGS.Count(log => DbFunctions.TruncateTime(log.InjectionDate) == today),
 
-                // Lấy danh sách cảnh báo vào luôn model
                 OverdueReminders = db.REMINDERS_SCHEDULE
                     .Include(r => r.PETS).Include(r => r.VACCINES)
                     .Where(r => r.Status == "PENDING" && DbFunctions.TruncateTime(r.ScheduledDate) < today)
                     .OrderBy(r => r.ScheduledDate)
                     .Take(5)
-                    .ToList()
+                    .ToList(),
+
+                MonthlyStats = monthlyStats,
+                VaccineDistribution = vaccineDistribution
             };
 
             return View(model);
@@ -76,34 +103,81 @@ namespace WebTiemPet.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public JsonResult ChangeRole(int userId, int roleId)
+        public ActionResult ChangeRole(int userId, int roleId)
         {
             var user = db.USERS.Find(userId);
-            if (user == null) return Json(new { success = false, message = "Không tìm thấy tài khoản." });
+            if (user == null)
+            {
+                if (Request.IsAjaxRequest())
+                    return Json(new { success = false, message = "Không tìm thấy tài khoản." });
+
+                TempData["ErrorMessage"] = "Không tìm thấy tài khoản.";
+                return RedirectToAction("UserManagement");
+            }
 
             int oldRoleId = user.RoleID;
             user.RoleID = roleId;
 
+            // Nếu phân quyền thành Bác sĩ (RoleID = 2), tự động tạo bản ghi VET_PROFILES nếu chưa có
+            if (roleId == 2)
+            {
+                var vetProfile = db.VET_PROFILES.FirstOrDefault(vp => vp.UserID == userId);
+                if (vetProfile == null)
+                {
+                    vetProfile = new VET_PROFILES
+                    {
+                        UserID = userId,
+                        FullName = user.FullName ?? "Bác sĩ thú y",
+                        PhoneNumber = user.PhoneNumber ?? "",
+                        ClinicName = "Phòng khám thú y",
+                        LicenseNumber = "BS-" + userId + "-" + Guid.NewGuid().ToString().Substring(0, 4).ToUpper(),
+                        ClinicAddress = "",
+                        Specialization = "Đa khoa",
+                        Address = "",
+                        Bio = "",
+                        AvatarUrl = "",
+                        UpdatedAt = DateTime.Now
+                    };
+                    db.VET_PROFILES.Add(vetProfile);
+                }
+            }
+
             LogActivity("CHANGE_ROLE", "USERS", userId, $"Đổi RoleID {oldRoleId} -> {roleId}");
             db.SaveChanges();
 
-            return Json(new { success = true });
+            if (Request.IsAjaxRequest())
+                return Json(new { success = true, message = "Cập nhật quyền thành công." });
+
+            TempData["SuccessMessage"] = "Cập nhật quyền thành công!";
+            return RedirectToAction("UserManagement");
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public JsonResult ToggleStatus(int userId)
+        public ActionResult ToggleStatus(int userId)
         {
             var user = db.USERS.Find(userId);
-            if (user == null) return Json(new { success = false });
+            if (user == null)
+            {
+                if (Request.IsAjaxRequest())
+                    return Json(new { success = false, message = "Không tìm thấy tài khoản." });
+
+                TempData["ErrorMessage"] = "Không tìm thấy tài khoản.";
+                return RedirectToAction("UserManagement");
+            }
 
             string oldStatus = user.Status;
-            user.Status = (oldStatus != null && oldStatus.Trim().ToUpper() == "ACTIVE") ? "INACTIVE" : "ACTIVE";
+            string newStatus = (oldStatus != null && oldStatus.Trim().ToUpper() == "ACTIVE") ? "INACTIVE" : "ACTIVE";
+            user.Status = newStatus;
 
-            LogActivity("TOGGLE_STATUS", "USERS", userId, $"{oldStatus} -> {user.Status}");
+            LogActivity("TOGGLE_STATUS", "USERS", userId, $"{oldStatus} -> {newStatus}");
             db.SaveChanges();
 
-            return Json(new { success = true, newStatus = user.Status });
+            if (Request.IsAjaxRequest())
+                return Json(new { success = true, newStatus = newStatus });
+
+            TempData["SuccessMessage"] = $"Đã chuyển trạng thái tài khoản sang {newStatus}!";
+            return RedirectToAction("UserManagement");
         }
 
         #endregion
@@ -125,9 +199,15 @@ namespace WebTiemPet.Controllers
             return View(vaccineList);
         }
 
+        [HttpGet]
+        public ActionResult AddVaccine()
+        {
+            return View();
+        }
+
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public JsonResult SaveVaccine(VaccineViewModel model)
+        public ActionResult SaveVaccine(VaccineViewModel model)
         {
             VACCINES entity;
             bool isNew = model.Id <= 0;
@@ -140,20 +220,37 @@ namespace WebTiemPet.Controllers
             else
             {
                 entity = db.VACCINES.Find(model.Id);
-                if (entity == null) return Json(new { success = false, message = "Không tìm thấy" });
+                if (entity == null)
+                {
+                    if (Request.IsAjaxRequest())
+                        return Json(new { success = false, message = "Không tìm thấy vắc-xin" });
+                    
+                    TempData["ErrorMessage"] = "Không tìm thấy vắc-xin.";
+                    return RedirectToAction("VaccineManagement");
+                }
             }
 
-            // SỬA CÁC DÒNG NÀY ĐỂ KHỚP VỚI VIEWMODEL
-            entity.VaccineName = model.VaccineName;       // Đã sửa từ model.Name
-            entity.DiseaseTarget = model.DiseaseTarget;   // Đã sửa từ model.Disease
+            entity.VaccineName = model.VaccineName;
+            entity.DiseaseTarget = model.DiseaseTarget;
             entity.Manufacturer = model.Manufacturer;
             entity.RecommendedInterval = model.RecommendedInterval;
-            entity.Status = model.Status ?? "Active"; // Gán mặc định nếu status null
+            entity.Status = model.Status ?? "Active";
 
             db.SaveChanges();
             LogActivity(isNew ? "CREATE_VACCINE" : "UPDATE_VACCINE", "VACCINES", entity.VaccineID, entity.VaccineName);
 
-            return Json(new { success = true });
+            if (Request.IsAjaxRequest())
+                return Json(new { success = true });
+
+            TempData["SuccessMessage"] = isNew ? "Thêm vắc-xin mới thành công!" : "Cập nhật thông tin vắc-xin thành công!";
+            return RedirectToAction("VaccineManagement");
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult Create(VaccineViewModel model)
+        {
+            return SaveVaccine(model);
         }
         #endregion
 
@@ -233,6 +330,7 @@ namespace WebTiemPet.Controllers
 
             return View(result);
         }
+        #endregion
         public ActionResult VaccineForm(int? id)
         {
             var model = new VaccineViewModel();
@@ -252,30 +350,7 @@ namespace WebTiemPet.Controllers
                     };
                 }
             }
-            return PartialView("_VaccineForm", model); // Tạo file này trong Views/Admin/
-        }
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public ActionResult Create(VaccineViewModel model)
-        {
-            if (!ModelState.IsValid) return View(model);
-
-            var vaccine = new VACCINES
-            {
-                VaccineName = model.VaccineName,
-                DiseaseTarget = model.DiseaseTarget,
-                Manufacturer = model.Manufacturer,
-                RecommendedInterval = model.RecommendedInterval,
-                Status = "Active" // Mặc định trạng thái khi tạo mới
-            };
-
-            db.VACCINES.Add(vaccine);
-            db.SaveChanges();
-
-            // Ghi log hoạt động
-            LogActivity("CREATE_VACCINE", "VACCINES", vaccine.VaccineID, vaccine.VaccineName);
-
-            return RedirectToAction("VaccineManagement"); // Điều hướng về trang danh sách
+            return PartialView("_VaccineForm", model);
         }
 
         public ActionResult AdminProfile()
@@ -294,7 +369,8 @@ namespace WebTiemPet.Controllers
             return View(model);
         }
 
-        public ActionResult ActivityLog(DateTime? fromDate, DateTime? toDate, string actionType)
+        #region 5. NHẬT KÝ HOẠT ĐỘNG
+        public ActionResult ActivityLogs(DateTime? fromDate, DateTime? toDate, string actionType)
         {
             var query = db.ACTIVITY_LOGS.Include(a => a.USERS).AsQueryable();
 
@@ -310,7 +386,7 @@ namespace WebTiemPet.Controllers
                 .Select(a => new ActivityLogViewModel
                 {
                     LogID = a.LogID,
-                    PerformedBy = a.USERS.FullName,
+                    PerformedBy = a.USERS != null ? a.USERS.FullName : "System",
                     ActionType = a.ActionType,
                     TargetTable = a.TargetTable,
                     TargetID = a.TargetID,
@@ -319,9 +395,13 @@ namespace WebTiemPet.Controllers
                 }).ToList();
 
             ViewBag.ActionTypes = new[] { "LOGIN", "CHANGE_ROLE", "TOGGLE_STATUS", "CREATE_VACCINE", "UPDATE_VACCINE" };
-            return View(result);
+            return View("ActivityLogs", result);
         }
 
+        public ActionResult ActivityLog(DateTime? fromDate, DateTime? toDate, string actionType)
+        {
+            return ActivityLogs(fromDate, toDate, actionType);
+        }
         #endregion
 
         protected override void Dispose(bool disposing)
@@ -388,6 +468,18 @@ namespace WebTiemPet.Controllers
         public string Detail { get; set; }
         public DateTime CreatedAt { get; set; }
     }
+    public class MonthlyVaccinationStat
+    {
+        public string MonthName { get; set; }
+        public int CompletedCount { get; set; }
+    }
+
+    public class VaccineUsageStat
+    {
+        public string VaccineName { get; set; }
+        public int UsageCount { get; set; }
+    }
+
     public class DashboardViewModel
     {
         public int TotalPets { get; set; }
@@ -395,7 +487,8 @@ namespace WebTiemPet.Controllers
         public int VaccineStock { get; set; }
         public int AppointmentsToday { get; set; }
 
-        // Danh sách cảnh báo
         public List<REMINDERS_SCHEDULE> OverdueReminders { get; set; }
+        public List<MonthlyVaccinationStat> MonthlyStats { get; set; }
+        public List<VaccineUsageStat> VaccineDistribution { get; set; }
     }
 }

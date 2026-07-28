@@ -4,7 +4,7 @@
   <edmx:Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
     <!-- Diagram content (shape and connector positions) -->
     <edmx:Diagrams>
-      <Diagram DiagramId="1477ce968bde4536acf00a1c71c57497" Name="Diagram1">
+      <Diagram DiagramId="1477ce968bde4536acf00a1c71c57497" Name="Diagram1" ZoomLevel="46">
         <EntityTypeShape EntityType="PetVaccinationDBModel.PETS" Width="1.5" PointX="5.25" PointY="4.5" IsExpanded="true" />
         <EntityTypeShape EntityType="PetVaccinationDBModel.REMINDERS_SCHEDULE" Width="1.5" PointX="7.5" PointY="4.5" IsExpanded="true" />
         <EntityTypeShape EntityType="PetVaccinationDBModel.ROLES" Width="1.5" PointX="0.75" PointY="9.375" IsExpanded="true" />

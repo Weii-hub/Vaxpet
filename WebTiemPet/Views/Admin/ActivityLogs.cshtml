@@ -1,0 +1,97 @@
+@model IEnumerable<WebTiemPet.Controllers.ActivityLogViewModel>
+@{
+    ViewBag.Title = "Nhật ký hoạt động hệ thống";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<style>
+    .stat-card {
+        background-color: #1e293b;
+        border: 1px solid #334155;
+        border-radius: 12px;
+        padding: 24px;
+        color: #f8fafc;
+    }
+    .table-custom {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 16px;
+    }
+    .table-custom th, .table-custom td {
+        padding: 12px 16px;
+        text-align: left;
+        border-bottom: 1px solid #334155;
+        font-size: 14px;
+    }
+    .table-custom th {
+        background-color: #0f172a;
+        color: #94a3b8;
+        font-weight: 600;
+    }
+    .badge-action {
+        background: rgba(56, 189, 248, 0.15);
+        color: #38bdf8;
+        border: 1px solid rgba(56, 189, 248, 0.3);
+        padding: 4px 10px;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        font-family: monospace;
+    }
+</style>
+
+<div class="stat-card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <div>
+            <h3 style="font-size: 20px; font-weight: bold; margin: 0; color: #fff;">📜 Nhật ký hoạt động hệ thống</h3>
+            <p style="color: #94a3b8; font-size: 13px; margin: 4px 0 0 0;">Ghi nhận 100 thao tác gần nhất của Bác sĩ và Quản trị viên trên hệ thống.</p>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table-custom">
+            <thead>
+                <tr>
+                    <th>Thời gian</th>
+                    <th>Người thực hiện</th>
+                    <th>Hành động</th>
+                    <th>Đối tượng</th>
+                    <th>Chi tiết tác động</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model == null || !Model.Any())
+                {
+                    <tr>
+                        <td colspan="5" style="text-align: center; color: #64748b; padding: 40px;">
+                            Chưa có dữ liệu nhật ký hoạt động nào.
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    foreach (var log in Model)
+                    {
+                        <tr>
+                            <td style="color: #94a3b8; white-space: nowrap;">
+                                🕒 @log.CreatedAt.ToString("dd/MM/yyyy HH:mm")
+                            </td>
+                            <td style="font-weight: 600; color: #f1f5f9;">
+                                👤 @log.PerformedBy
+                            </td>
+                            <td>
+                                <span class="badge-action">@log.ActionType</span>
+                            </td>
+                            <td style="color: #cbd5e1;">
+                                @(log.TargetTable ?? "Hệ thống") @(log.TargetID.HasValue ? $"#{log.TargetID}" : "")
+                            </td>
+                            <td style="color: #38bdf8;">
+                                @log.Detail
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

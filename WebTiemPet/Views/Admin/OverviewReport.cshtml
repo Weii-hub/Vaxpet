@@ -1,35 +1,29 @@
-﻿@model WebTiemPet.Controllers.DashboardViewModel
+@model WebTiemPet.Controllers.DashboardViewModel
 @{
-    ViewBag.Title = "Tổng quan hệ thống";
+    ViewBag.Title = "Thống kê & Tổng quan hệ thống";
     Layout = "~/Views/Shared/_AdminLayout.cshtml";
 }
 
 <style>
-    /* Giữ nguyên CSS của bạn ở đây */
     .stat-card {
-        background: #1e293b; /* Nền card tối đồng bộ với sidebar */
+        background: #1e293b;
         padding: 1.5rem;
         border-radius: 12px;
         border: 1px solid #334155;
         box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
-        color: #f8fafc; /* Chữ trắng */
+        color: #f8fafc;
     }
-
     .stat-value {
         font-size: 1.75rem;
         font-weight: 700;
         color: #ffffff;
     }
-
     .stat-label {
         color: #94a3b8;
         font-size: 0.875rem;
         font-weight: 500;
         margin-bottom: 0.5rem;
     }
-
-
-
     .table-custom {
         margin-top: 1rem;
         border-collapse: separate;
@@ -37,63 +31,123 @@
         width: 100%;
         color: #e2e8f0;
     }
-
-        .table-custom th {
-            background: #0f172a; /* Header bảng tối hơn */
-            padding: 1rem;
-            font-size: 0.75rem;
-            text-transform: uppercase;
-            color: #94a3b8;
-            border-bottom: 1px solid #334155;
-        }
-
-        .table-custom td {
-            padding: 1rem;
-            border-bottom: 1px solid #334155;
-        }
-
-        .table-custom tr:hover {
-            background: #334155;
-        }
-
-    /* Điều chỉnh các phần tử đặc biệt */
-    .badge {
-        padding: 0.4rem 0.6rem;
-        border-radius: 4px;
+    .table-custom th {
+        background: #0f172a;
+        padding: 1rem;
         font-size: 0.75rem;
+        text-transform: uppercase;
+        color: #94a3b8;
+        border-bottom: 1px solid #334155;
+    }
+    .table-custom td {
+        padding: 1rem;
+        border-bottom: 1px solid #334155;
+    }
+    .table-custom tr:hover {
+        background: #334155;
+    }
+    .progress-bar-bg {
+        background: #0f172a;
+        border-radius: 6px;
+        height: 10px;
+        width: 100%;
+        overflow: hidden;
+    }
+    .progress-bar-fill {
+        background: #38bdf8;
+        height: 100%;
+        border-radius: 6px;
+        transition: width 0.4s ease;
     }
 </style>
 
 <div class="row g-4 mb-4">
     <div class="col-md-3">
         <div class="stat-card">
-            <div class="stat-label">Tổng thú cưng</div>
+            <div class="stat-label">🐶 Tổng thú cưng</div>
             <div class="stat-value">@Model.TotalPets</div>
         </div>
     </div>
     <div class="col-md-3">
         <div class="stat-card">
-            <div class="stat-label">Người dùng</div>
+            <div class="stat-label">👥 Người dùng đăng ký</div>
             <div class="stat-value">@Model.TotalUsers</div>
         </div>
     </div>
     <div class="col-md-3">
         <div class="stat-card">
-            <div class="stat-label">Hẹn hôm nay</div>
-            <div class="stat-value">@Model.AppointmentsToday</div>
+            <div class="stat-label">💉 Hẹn tiêm hôm nay</div>
+            <div class="stat-value" style="color: #38bdf8;">@Model.AppointmentsToday</div>
         </div>
     </div>
     <div class="col-md-3">
-        <div class="stat-card" style="border-left: 4px solid var(--danger);">
-            <div class="stat-label">Quá hạn</div>
-            @* Nếu bạn muốn hiển thị số lượng quá hạn, hãy đảm bảo DashboardViewModel có thuộc tính OverdueCount *@
-            <div class="stat-value" style="color: var(--danger);">@Model.OverdueReminders.Count()</div>
+        <div class="stat-card" style="border-left: 4px solid #ef4444;">
+            <div class="stat-label">⚠️ Ca tiêm quá hạn</div>
+            <div class="stat-value" style="color: #ef4444;">@Model.OverdueReminders.Count()</div>
+        </div>
+    </div>
+</div>
+
+<!-- BM29: Thống kê tiêm chủng 6 tháng gần nhất -->
+<div class="row g-4 mb-4">
+    <div class="col-md-7">
+        <div class="stat-card" style="height: 100%;">
+            <h5 style="font-size: 16px; font-weight: bold; margin-bottom: 16px; color: #38bdf8;">
+                📊 Thống kê tiêm chủng theo tháng (BM29)
+            </h5>
+            <div style="display: flex; flex-direction: column; gap: 14px;">
+                @if (Model.MonthlyStats != null && Model.MonthlyStats.Any())
+                {
+                    int maxVal = Model.MonthlyStats.Max(m => m.CompletedCount);
+                    if (maxVal == 0) { maxVal = 1; }
+
+                    foreach (var stat in Model.MonthlyStats)
+                    {
+                        int percent = (int)((double)stat.CompletedCount / maxVal * 100);
+                        <div>
+                            <div style="display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px;">
+                                <span style="color: #cbd5e1; font-weight: 500;">@stat.MonthName</span>
+                                <span style="color: #34d399; font-weight: 600;">@stat.CompletedCount mũi tiêm</span>
+                            </div>
+                            <div class="progress-bar-bg">
+                                <div class="progress-bar-fill" style="width: @(percent)%;"></div>
+                            </div>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-5">
+        <div class="stat-card" style="height: 100%;">
+            <h5 style="font-size: 16px; font-weight: bold; margin-bottom: 16px; color: #fbbf24;">
+                💉 Vắc-xin được tiêm nhiều nhất
+            </h5>
+            @if (Model.VaccineDistribution != null && Model.VaccineDistribution.Any())
+            {
+                <div style="display: flex; flex-direction: column; gap: 12px;">
+                    @foreach (var vac in Model.VaccineDistribution)
+                    {
+                        <div style="background: #0f172a; padding: 10px 14px; border-radius: 8px; border: 1px solid #334155; display: flex; justify-content: space-between; align-items: center;">
+                            <span style="font-size: 14px; font-weight: 500; color: #f1f5f9;">@vac.VaccineName</span>
+                            <span style="background: rgba(56, 189, 248, 0.15); color: #38bdf8; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 600;">
+                                @vac.UsageCount mũi
+                            </span>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <p style="color: #64748b; font-size: 13px;">Chưa có dữ liệu tiêm chủng.</p>
+            }
         </div>
     </div>
 </div>
 
 <div class="stat-card">
-    <h5 class="mb-3">Danh sách lịch hẹn quá hạn</h5>
+    <h5 class="mb-3" style="color: #ef4444;">⚠️ Danh sách lịch hẹn tiêm quá hạn</h5>
     @if (Model.OverdueReminders != null && Model.OverdueReminders.Any())
     {
         <table class="table-custom">
@@ -120,6 +174,6 @@
     }
     else
     {
-        <p class="text-muted p-3">Không có lịch hẹn quá hạn.</p>
+        <p style="color: #64748b; padding: 12px 0; margin: 0;">Không có lịch hẹn tiêm nào quá hạn.</p>
     }
 </div>

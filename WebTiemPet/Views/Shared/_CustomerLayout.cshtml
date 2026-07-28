@@ -1,4 +1,4 @@
-﻿@model dynamic
+@model dynamic
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -183,6 +183,10 @@
                 <div class="nav-label">Quản lý thú cưng</div>
                 <a href="@Url.Action("PetList", "Customer")" class="nav-item @(ViewContext.RouteData.Values["action"]?.ToString() == "PetList" || ViewContext.RouteData.Values["action"]?.ToString() == "PetDetail" ? "active" : "")">🐶 Thú cưng của tôi</a>
                 <a href="@Url.Action("PetCreate", "Customer")" class="nav-item @(ViewContext.RouteData.Values["action"]?.ToString() == "PetCreate" ? "active" : "")">➕ Đăng ký bé mới</a>
+                <div class="nav-label">Dịch vụ tiêm chủng</div>
+                <a href="@Url.Action("CreateAppointment", "Customer")" class="nav-item @(ViewContext.RouteData.Values["action"]?.ToString() == "CreateAppointment" ? "active" : "")">📅 Đăng ký tiêm phòng</a>
+                <div class="nav-label">Tra cứu & Thông tin</div>
+                <a href="@Url.Action("SearchVaccine", "Customer")" class="nav-item @(ViewContext.RouteData.Values["action"]?.ToString() == "SearchVaccine" ? "active" : "")">💉 Tra cứu Vắc-xin</a>
             </nav>
             <div class="sidebar-footer">
                 @using (Html.BeginForm("Logout", "Account", FormMethod.Post))

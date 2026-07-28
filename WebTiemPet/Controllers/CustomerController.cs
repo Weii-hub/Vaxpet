@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Data.Entity;
 using System.Linq;
@@ -113,8 +113,9 @@ namespace WebTiemPet.Controllers
                 return RedirectToAction("Dashboard");
 
             var pet = db.PETS
-                .Include(p => p.VACCINATION_LOGS)
-                .Include(p => p.REMINDERS_SCHEDULE)
+                .Include(p => p.VACCINATION_LOGS.Select(l => l.VACCINES))
+                .Include(p => p.VACCINATION_LOGS.Select(l => l.VET_PROFILES))
+                .Include(p => p.REMINDERS_SCHEDULE.Select(r => r.VACCINES))
                 .FirstOrDefault(p => p.PetID == id);
 
             if (pet == null)
@@ -234,6 +235,131 @@ namespace WebTiemPet.Controllers
             TempData["PasswordSuccess"] = "Thay đổi mật khẩu bảo mật thành công.";
             return RedirectToAction("Profile");
         }
+
+        // GET: /Customer/SearchVaccine
+        [HttpGet]
+        public ActionResult SearchVaccine(string query)
+        {
+            if (!IsLoggedIn())
+                return RedirectToAction("Login", "Account");
+
+            var vaccinesQuery = db.VACCINES.AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(query))
+            {
+                string cleanQuery = query.Trim().ToLower();
+                vaccinesQuery = vaccinesQuery.Where(v =>
+                    v.VaccineName.ToLower().Contains(cleanQuery) ||
+                    v.DiseaseTarget.ToLower().Contains(cleanQuery) ||
+                    v.Manufacturer.ToLower().Contains(cleanQuery));
+            }
+
+            var result = vaccinesQuery.OrderBy(v => v.VaccineName).ToList();
+
+            ViewBag.CurrentQuery = query;
+            ViewBag.TotalCount = result.Count;
+
+            return View(result);
+        }
+
+        // GET: /Customer/CreateAppointment
+        [HttpGet]
+        public ActionResult CreateAppointment(int? petId, int? vaccineId)
+        {
+            if (!IsLoggedIn())
+                return RedirectToAction("Login", "Account");
+
+            int ownerId = GetUserID();
+            var pets = db.PETS.Where(p => p.OwnerID == ownerId).ToList();
+
+            if (!pets.Any())
+            {
+                TempData["ErrorMessage"] = "Bạn cần đăng ký ít nhất 1 bé thú cưng trước khi đặt lịch tiêm.";
+                return RedirectToAction("PetCreate");
+            }
+
+            ViewBag.Pets = pets;
+            ViewBag.Vaccines = db.VACCINES.Where(v => v.Status == null || v.Status.Trim().ToLower() == "active").OrderBy(v => v.VaccineName).ToList();
+
+            ViewBag.SelectedPetId = petId;
+            ViewBag.SelectedVaccineId = vaccineId;
+
+            return View();
+        }
+
+        // POST: /Customer/CreateAppointment
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult CreateAppointment(int petId, int vaccineId, DateTime scheduledDate, string notes)
+        {
+            if (!IsLoggedIn())
+                return RedirectToAction("Login", "Account");
+
+            int ownerId = GetUserID();
+            var pet = db.PETS.FirstOrDefault(p => p.PetID == petId && p.OwnerID == ownerId);
+            if (pet == null)
+            {
+                TempData["ErrorMessage"] = "Thú cưng không hợp lệ hoặc không thuộc sở hữu của bạn.";
+                return RedirectToAction("CreateAppointment");
+            }
+
+            if (scheduledDate < DateTime.Today)
+            {
+                TempData["ErrorMessage"] = "Ngày hẹn tiêm không thể trong quá khứ.";
+                return RedirectToAction("CreateAppointment", new { petId, vaccineId });
+            }
+
+            var schedule = new REMINDERS_SCHEDULE
+            {
+                PetID = petId,
+                VaccineID = vaccineId,
+                ScheduledDate = scheduledDate,
+                Status = "AWAITING_CONFIRM",
+                IsRecurring = false
+            };
+
+            db.REMINDERS_SCHEDULE.Add(schedule);
+            db.SaveChanges();
+
+            TempData["SuccessMessage"] = "Đã gửi yêu cầu đặt lịch tiêm chủng thành công! Vui lòng chờ Bác sĩ duyệt lịch.";
+            return RedirectToAction("PetDetail", new { id = petId });
+        }
+
+        // POST: /Customer/AddHealthNote (BM38: Nhật ký sức khỏe thú cưng)
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult AddHealthNote(int petId, string noteText)
+        {
+            if (!IsLoggedIn())
+                return RedirectToAction("Login", "Account");
+
+            if (string.IsNullOrWhiteSpace(noteText))
+            {
+                TempData["ErrorMessage"] = "Nội dung ghi chú sức khỏe không được để trống.";
+                return RedirectToAction("PetDetail", new { id = petId });
+            }
+
+            int ownerId = GetUserID();
+            var pet = db.PETS.FirstOrDefault(p => p.PetID == petId && p.OwnerID == ownerId);
+            if (pet == null) return HttpNotFound();
+
+            string formattedNote = $"[{DateTime.Now:dd/MM/yyyy HH:mm}] {noteText.Trim()}";
+            if (string.IsNullOrEmpty(pet.Breed))
+            {
+                pet.Breed = formattedNote;
+            }
+            else
+            {
+                pet.Breed = formattedNote + " | " + pet.Breed;
+            }
+
+            db.Entry(pet).State = EntityState.Modified;
+            db.SaveChanges();
+
+            TempData["SuccessMessage"] = "Đã ghi nhận nhật ký theo dõi sức khỏe cho thú cưng!";
+            return RedirectToAction("PetDetail", new { id = petId });
+        }
+
         protected override void Dispose(bool disposing)
         {
             if (disposing) db.Dispose();

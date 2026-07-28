@@ -1,4 +1,4 @@
-﻿@{
+@{
     var fullName = Session["FullName"]?.ToString() ?? "Bác sĩ";
     var initial = fullName.Length > 0 ? fullName[0].ToString().ToUpper() : "U";
 }
@@ -263,35 +263,35 @@
             </a>
 
             <a href="@Url.Action("Profile", "Vet")" class="sidebar-user-link">
-                <div style="width: 40px; height: 40px; border-radius: 50%; overflow: hidden; display: flex; align-items: center; justify-content: center; background-color: #0284c7;">
+                <div style="width: 40px; height: 40px; border-radius: 50%; overflow: hidden; display: flex; align-items: center; justify-content: center; background-color: #0284c7; flex-shrink: 0;">
                     @if (Session["AvatarUrl"] != null && !string.IsNullOrEmpty(Session["AvatarUrl"].ToString()))
                     {
-                        <!-- Thêm ?t=... để trình duyệt luôn lấy ảnh mới nhất mỗi khi trang load -->
                         <img src="@(Session["AvatarUrl"])?t=@DateTime.Now.Ticks"
                              alt="Avatar"
                              style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover;" />
                     }
                     else
                     {
-                        <!-- Fallback khi chưa có ảnh -->
-                        <div class="avatar-placeholder">
+                        <div style="font-weight: bold; color: #fff; font-size: 16px;">
                             @(!string.IsNullOrEmpty(Session["FullName"]?.ToString()) ? Session["FullName"].ToString()[0].ToString().ToUpper() : "V")
                         </div>
                     }
                 </div>
                 <div style="display: flex; flex-direction: column; min-width: 0;">
                     <div style="font-weight: 600; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 140px; font-size: 14px;">@Session["FullName"]</div>
-                    <div style="color: #94a3b8; font-size: 12px;">Bác sĩ</div>
+                    <div style="color: #38bdf8; font-size: 12px;">Bác sĩ thú y 👨‍⚕️</div>
                 </div>
             </a>
 
             <nav class="sidebar-nav" style="padding: 0 12px; flex-grow: 1;">
                 <div class="nav-label" style="font-size: 11px; color: #64748b; margin: 12px 0 6px 8px; font-weight: 700;">NGHIỆP VỤ LỊCH HẸN</div>
-                <a href="@Url.Action("ScheduleList", "Vet")" class="nav-item @(ViewContext.RouteData.Values["action"]?.ToString() == "ScheduleList" ? "active" : "")">📅 Lịch hẹn chờ tiêm</a>
+                <a href="@Url.Action("ScheduleList", "Vet", new { status = "ALL" })" class="nav-item @(ViewContext.RouteData.Values["action"]?.ToString() == "ScheduleList" && (Request.QueryString["status"] == null || Request.QueryString["status"] == "ALL") ? "active" : "")">📋 Tra cứu lịch tiêm phòng</a>
+                <a href="@Url.Action("ApproveSchedules", "Vet")" class="nav-item @(ViewContext.RouteData.Values["action"]?.ToString() == "ApproveSchedules" ? "active" : "")">🔔 Duyệt tiêm & Lịch hẹn mới</a>
+                <a href="@Url.Action("ScheduleList", "Vet", new { status = "COMPLETED" })" class="nav-item @(Request.QueryString["status"] == "COMPLETED" ? "active" : "")">✅ Lịch tiêm đã hoàn thành</a>
 
                 <div class="nav-label" style="font-size: 11px; color: #64748b; margin: 12px 0 6px 8px; font-weight: 700;">QUẢN LÝ LÂM SÀNG</div>
-                <a href="@Url.Action("SearchPet", "Vet")" class="nav-item @(ViewContext.RouteData.Values["action"]?.ToString() == "SearchPet" ? "active" : "")">🔍 Tra cứu thú cưng</a>
-                <a href="@Url.Action("SearchVaccine", "Vet")" class="nav-item @(ViewContext.RouteData.Values["action"]?.ToString() == "SearchVaccine" ? "active" : "")">💉 Tra cứu Vaccine</a>
+                <a href="@Url.Action("SearchPet", "Vet")" class="nav-item @(ViewContext.RouteData.Values["action"]?.ToString() == "SearchPet" ? "active" : "")">🔍 Tra cứu hồ sơ thú cưng</a>
+                <a href="@Url.Action("SearchVaccine", "Vet")" class="nav-item @(ViewContext.RouteData.Values["action"]?.ToString() == "SearchVaccine" ? "active" : "")">💉 Tra cứu thông tin Vaccine</a>
             </nav>
 
             <div class="sidebar-footer" style="padding: 16px 12px; border-top: 1px solid #334155;">

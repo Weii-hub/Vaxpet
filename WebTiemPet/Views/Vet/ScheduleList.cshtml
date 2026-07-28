@@ -1,23 +1,152 @@
-﻿@model IEnumerable<WebTiemPet.Models.REMINDERS_SCHEDULE>
+@model IEnumerable<WebTiemPet.Models.REMINDERS_SCHEDULE>
 @{
     Layout = "~/Views/Shared/_VetLayout.cshtml";
-    ViewBag.Title = "Lịch hẹn tiêm";
+    ViewBag.Title = "Quản lý Lịch hẹn tiêm phòng";
+    var logDict = ViewBag.LogDict as Dictionary<string, WebTiemPet.Models.VACCINATION_LOGS> ?? new Dictionary<string, WebTiemPet.Models.VACCINATION_LOGS>();
+    string currentStatus = ViewBag.CurrentStatus as string ?? "ALL";
+    string searchPetName = ViewBag.SearchPetName as string ?? "";
 }
 
+<style>
+    .filter-card {
+        background: #1e293b;
+        border-radius: 12px;
+        padding: 16px 20px;
+        border: 1px solid #334155;
+        margin-bottom: 24px;
+    }
+    .status-tabs {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 16px;
+    }
+    .tab-btn {
+        padding: 8px 16px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        color: #94a3b8;
+        background: #0f172a;
+        border: 1px solid #334155;
+        transition: all 0.2s ease;
+    }
+    .tab-btn:hover {
+        color: #f8fafc;
+        border-color: #3b82f6;
+    }
+    .tab-btn.active {
+        background: #2563eb;
+        color: white;
+        border-color: #3b82f6;
+    }
+    .search-form {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+    .search-input {
+        background: #0f172a;
+        border: 1px solid #334155;
+        color: white;
+        padding: 8px 14px;
+        border-radius: 6px;
+        font-size: 14px;
+        min-width: 260px;
+    }
+    .btn-search {
+        background: #3b82f6;
+        color: white;
+        border: none;
+        padding: 8px 18px;
+        border-radius: 6px;
+        font-weight: 500;
+        cursor: pointer;
+    }
+    .badge-status {
+        padding: 5px 10px;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+    }
+    .badge-completed {
+        background: rgba(22, 163, 74, 0.15);
+        color: #4ade80;
+        border: 1px solid rgba(22, 163, 74, 0.4);
+    }
+    .badge-pending {
+        background: rgba(37, 99, 235, 0.15);
+        color: #60a5fa;
+        border: 1px solid rgba(37, 99, 235, 0.4);
+    }
+    .badge-awaiting {
+        background: rgba(217, 119, 6, 0.15);
+        color: #fbbf24;
+        border: 1px solid rgba(217, 119, 6, 0.4);
+    }
+    .vet-details {
+        font-size: 12px;
+        line-height: 1.5;
+    }
+    .vet-name {
+        color: #38bdf8;
+        font-weight: 600;
+    }
+    .vet-meta {
+        color: #94a3b8;
+    }
+</style>
+
 <div class="page-container">
-    <div class="page-header">
-        <h1>Lịch hẹn chờ tiêm (@DateTime.Now.ToString("dd/MM/yyyy"))</h1>
+    <div class="page-header" style="margin-bottom: 20px;">
+        <h1 style="font-size: 22px; font-weight: bold; color: #f8fafc; margin: 0;">Lịch hẹn tiêm phòng</h1>
+        <p style="color: #94a3b8; font-size: 14px; margin: 4px 0 0 0;">Tra cứu trạng thái tiêm chủng, lịch tiêm chờ thực hiện và chi tiết bác sĩ đã hoàn tất tiêm.</p>
+    </div>
+
+    <!-- Filter & Search Toolbar -->
+    <div class="filter-card">
+        <div class="status-tabs">
+            <a href="@Url.Action("ScheduleList", "Vet", new { status = "ALL", searchPetName = searchPetName })" class="tab-btn @(currentStatus == "ALL" ? "active" : "")">
+                📋 Tất cả
+            </a>
+            <a href="@Url.Action("ScheduleList", "Vet", new { status = "PENDING", searchPetName = searchPetName })" class="tab-btn @(currentStatus == "PENDING" ? "active" : "")">
+                ⏳ Chờ tiêm
+            </a>
+            <a href="@Url.Action("ScheduleList", "Vet", new { status = "COMPLETED", searchPetName = searchPetName })" class="tab-btn @(currentStatus == "COMPLETED" ? "active" : "")">
+                ✅ Đã hoàn thành
+            </a>
+            <a href="@Url.Action("ScheduleList", "Vet", new { status = "AWAITING_CONFIRM", searchPetName = searchPetName })" class="tab-btn @(currentStatus == "AWAITING_CONFIRM" ? "active" : "")">
+                🔔 Chờ duyệt
+            </a>
+        </div>
+
+        @using (Html.BeginForm("ScheduleList", "Vet", FormMethod.Get, new { @class = "search-form" }))
+        {
+            <input type="hidden" name="status" value="@currentStatus" />
+            <input type="text" name="searchPetName" value="@searchPetName" class="search-input" placeholder="Tìm tên thú cưng hoặc chủ nuôi..." />
+            <button type="submit" class="btn-search">Tìm kiếm</button>
+            if (!string.IsNullOrWhiteSpace(searchPetName))
+            {
+                <a href="@Url.Action("ScheduleList", "Vet", new { status = currentStatus })" style="color: #94a3b8; font-size: 13px; text-decoration: underline;">Xóa tìm kiếm</a>
+            }
+        }
     </div>
 
     <div class="data-table-wrapper">
         <table class="data-table">
             <thead>
                 <tr>
-                    <th>Thời gian</th>
+                    <th>Thời gian hẹn</th>
                     <th>Thú cưng</th>
                     <th>Chủ sở hữu</th>
                     <th>Vaccine</th>
                     <th>Trạng thái</th>
+                    <th>Bác sĩ & Chi tiết tiêm</th>
                     <th class="text-right">Thao tác</th>
                 </tr>
             </thead>
@@ -26,24 +155,112 @@
                 {
                     foreach (var item in Model)
                     {
-                        // Xử lý class badge an toàn
-                        string statusClass = item.Status?.Trim().ToLower() ?? "pending";
+                        string statusClean = item.Status?.Trim().ToUpper() ?? "PENDING";
+                        bool isCompleted = statusClean == "COMPLETED";
+                        bool isAwaiting = statusClean == "AWAITING_CONFIRM";
+
+                        string key = $"{item.PetID}_{item.VaccineID}";
+                        WebTiemPet.Models.VACCINATION_LOGS log = null;
+                        if (logDict.ContainsKey(key))
+                        {
+                            log = logDict[key];
+                        }
+
                         <tr>
-                            <td class="font-medium">@item.ScheduledDate.ToString("HH:mm")</td>
-                            <td>@(item.PETS?.PetName ?? "---")</td>
-                            <td>@(item.PETS?.USERS?.FullName ?? "---")</td>
-                            <td>@(item.VACCINES?.VaccineName ?? "Chưa chỉ định")</td>
+                            <td class="font-medium">
+                                <div>@item.ScheduledDate.ToString("dd/MM/yyyy")</div>
+                                <div style="font-size: 12px; color: #64748b;">@item.ScheduledDate.ToString("HH:mm")</div>
+                            </td>
                             <td>
-                                <span class="badge badge-@statusClass">@item.Status</span>
+                                <strong style="color: #f1f5f9;">@(item.PETS?.PetName ?? "---")</strong>
+                                @if (!string.IsNullOrEmpty(item.PETS?.Species))
+                                {
+                                    <div style="font-size: 12px; color: #94a3b8;">(@item.PETS.Species)</div>
+                                }
+                            </td>
+                            <td>@(item.PETS?.USERS?.FullName ?? "---")</td>
+                            <td><span style="color: #38bdf8; font-weight: 500;">@(item.VACCINES?.VaccineName ?? "Chưa chỉ định")</span></td>
+                            <td>
+                                @if (isCompleted)
+                                {
+                                    <span class="badge-status badge-completed">✅ ĐÃ HOÀN THÀNH</span>
+                                }
+                                else if (isAwaiting)
+                                {
+                                    <span class="badge-status badge-awaiting">🔔 CHỜ DUYỆT</span>
+                                }
+                                else if (item.ScheduledDate > DateTime.Today.AddDays(60))
+                                {
+                                    <span class="badge-status" style="background: rgba(168, 85, 247, 0.15); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.4);">
+                                        🔄 NHẮC TIÊM @item.ScheduledDate.Year
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge-status badge-pending">⏳ CHỜ TIÊM</span>
+                                }
+                            </td>
+                            <td>
+                                @if (isCompleted)
+                                {
+                                    <div class="vet-details">
+                                        @if (log != null && log.VET_PROFILES != null)
+                                        {
+                                            string doctorName = !string.IsNullOrEmpty(log.VET_PROFILES.FullName) ? log.VET_PROFILES.FullName : (log.VET_PROFILES.USERS?.FullName ?? "Bác sĩ thú y");
+                                            <div class="vet-name">👨‍⚕️ BS. @doctorName</div>
+                                            <div class="vet-meta">📅 Tiêm ngày: @log.InjectionDate.ToString("dd/MM/yyyy")</div>
+                                            <div class="vet-meta">🏷️ Lô: @log.BatchNumber</div>
+                                        }
+                                        else
+                                        {
+                                            <div class="vet-name">👨‍⚕️ Bác sĩ phòng khám</div>
+                                            <div class="vet-meta">✅ Đã hoàn tất ghi nhận tiêm</div>
+                                        }
+                                    </div>
+                                }
+                                else if (item.ScheduledDate > DateTime.Today.AddDays(60))
+                                {
+                                    <div class="vet-details">
+                                        <div style="color: #c084fc; font-weight: 500;">📅 Lịch tiêm nhắc lại năm @item.ScheduledDate.Year</div>
+                                        <div style="color: #94a3b8; font-size: 12px;">Tự động lên lịch sau khi hoàn tất mũi trước</div>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <span style="color: #64748b; font-style: italic; font-size: 13px;">Chưa thực hiện tiêm</span>
+                                }
                             </td>
                             <td class="text-right">
-                                <a href="@Url.Action("VaccinationLog", "Vet", new { id = item.ReminderID })"
-                                   class="btn-action" title="Tiêm chủng cho thú cưng này">Tiêm ngay</a>
-
-                                @if (statusClass == "awaiting_confirm")
+                                @if (isCompleted)
                                 {
-                                    <a href="@Url.Action("ApproveSchedule", "Vet", new { id = item.ReminderID })"
-                                       class="btn-link" title="Duyệt lịch hẹn">Duyệt</a>
+                                    <div style="display: flex; gap: 6px; justify-content: flex-end; align-items: center;">
+                                        <span style="color: #4ade80; font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; gap: 4px; background: rgba(34, 197, 94, 0.1); padding: 6px 12px; border-radius: 6px;">
+                                            ✓ Đã xong
+                                        </span>
+                                        <a href="@Url.Action("PrintVaccinationBook", "Vet", new { id = item.PetID })" target="_blank"
+                                           style="background: #0f172a; border: 1px solid #334155; color: #38bdf8; padding: 6px 10px; border-radius: 6px; text-decoration: none; font-size: 12px; font-weight: 500;">
+                                            🖨️ In sổ
+                                        </a>
+                                    </div>
+                                }
+                                else if (isAwaiting)
+                                {
+                                    using (Html.BeginForm("ProcessScheduleApproval", "Vet", FormMethod.Post, new { style = "display:inline;" }))
+                                    {
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="reminderId" value="@item.ReminderID" />
+                                        <input type="hidden" name="actionType" value="APPROVE" />
+                                        <button type="submit" style="background: #16a34a; color: white; border: none; padding: 6px 14px; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 500;">
+                                            Duyệt lịch
+                                        </button>
+                                    }
+                                }
+                                else
+                                {
+                                    <a href="@Url.Action("VaccinationLog", "Vet", new { id = item.ReminderID })"
+                                       style="background: #3b82f6; color: white; padding: 6px 14px; border-radius: 6px; text-decoration: none; font-size: 13px; font-weight: 500; display: inline-block;">
+                                        Tiêm ngay
+                                    </a>
                                 }
                             </td>
                         </tr>
@@ -52,8 +269,8 @@
                 else
                 {
                     <tr>
-                        <td colspan="6" style="text-align:center; padding: 40px; color: #64748b;">
-                            Không có lịch hẹn nào hôm nay.
+                        <td colspan="7" style="text-align:center; padding: 40px; color: #64748b;">
+                            Không tìm thấy lịch hẹn nào theo điều kiện tìm kiếm.
                         </td>
                     </tr>
                 }

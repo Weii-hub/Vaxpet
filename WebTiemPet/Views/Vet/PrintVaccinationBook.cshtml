@@ -1,0 +1,206 @@
+@model WebTiemPet.Models.PETS
+@{
+    Layout = null; // Giao diện in ấn độc lập
+}
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <title>Sổ tiêm chủng - @Model.PetName</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+            margin: 0;
+            padding: 20px;
+        }
+        .passport-card {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            border: 2px solid #0284c7;
+            padding: 32px;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 16px;
+            margin-bottom: 24px;
+        }
+        .clinic-title {
+            font-size: 24px;
+            font-weight: bold;
+            color: #0284c7;
+            margin: 0;
+        }
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 24px;
+            background: #f1f5f9;
+            padding: 16px;
+            border-radius: 8px;
+        }
+        .info-item {
+            font-size: 14px;
+        }
+        .info-item strong {
+            color: #0f172a;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 16px;
+        }
+        th, td {
+            border: 1px solid #cbd5e1;
+            padding: 10px 12px;
+            text-align: left;
+            font-size: 13px;
+        }
+        th {
+            background-color: #0284c7;
+            color: #ffffff;
+        }
+        .no-print {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .btn-print {
+            background: #0284c7;
+            color: #ffffff;
+            border: none;
+            padding: 10px 24px;
+            font-size: 15px;
+            font-weight: 600;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        .btn-print:hover {
+            background: #0369a1;
+        }
+        @@media print {
+            .no-print { display: none; }
+            body { background: #ffffff; padding: 0; }
+            .passport-card { box-shadow: none; border: 1px solid #000; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="no-print">
+        <button class="btn-print" onclick="window.print()">🖨️ In sổ tiêm chủng này</button>
+        <button class="btn-print" style="background: #64748b; margin-left: 10px;" onclick="window.close()">✖️ Đóng</button>
+    </div>
+
+    <div class="passport-card">
+        <div class="header">
+            <div>
+                <h1 class="clinic-title">🐾 PHÒNG KHÁM THÚ Y PETCARE</h1>
+                <p style="margin: 4px 0 0 0; color: #64748b; font-size: 13px;">SỔ CHỨNG NHẬN TIÊM CHỦNG THÚ CƯNG</p>
+            </div>
+            <div style="text-align: right; font-size: 12px; color: #64748b;">
+                Ngày in: @DateTime.Today.ToString("dd/MM/yyyy")<br />
+                Mã sổ: #PET-@Model.PetID.ToString("D5")
+            </div>
+        </div>
+
+        <div class="info-grid">
+            <div class="info-item"><strong>Tên thú cưng:</strong> @Model.PetName</div>
+            <div class="info-item"><strong>Chủ sở hữu:</strong> @(Model.USERS != null ? Model.USERS.FullName : "Khách hàng")</div>
+            <div class="info-item"><strong>Giống loài / Loài:</strong> @(Model.Species ?? "Thú cưng") (@(Model.Breed ?? "Thuần chủng"))</div>
+            <div class="info-item"><strong>Số điện thoại:</strong> @(Model.USERS != null ? Model.USERS.PhoneNumber : "")</div>
+            <div class="info-item"><strong>Giới tính:</strong> @(Model.Gender ?? "Không xác định")</div>
+            <div class="info-item"><strong>Mã Microchip:</strong> @(Model.MicrochipID ?? "Chưa gắn")</div>
+        </div>
+
+        <h3 style="font-size: 16px; color: #0f172a; margin-bottom: 8px;">📋 LỊCH SỬ TIÊM CHỦNG ĐÃ HOÀN THÀNH</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>STT</th>
+                    <th>Ngày tiêm</th>
+                    <th>Tên Vắc-xin</th>
+                    <th>Số lô (Batch)</th>
+                    <th>Bác sĩ tiêm</th>
+                    <th>Ghi chú / Phản ứng</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.VACCINATION_LOGS == null || !Model.VACCINATION_LOGS.Any())
+                {
+                    <tr>
+                        <td colspan="6" style="text-align: center; color: #64748b;">Chưa có dữ liệu tiêm chủng.</td>
+                    </tr>
+                }
+                else
+                {
+                    int index = 1;
+                    foreach (var log in Model.VACCINATION_LOGS.OrderBy(l => l.InjectionDate))
+                    {
+                        string doctorName = log.VET_PROFILES != null ? (!string.IsNullOrEmpty(log.VET_PROFILES.FullName) ? log.VET_PROFILES.FullName : "Bác sĩ thú y") : "Phòng khám";
+                        <tr>
+                            <td>@(index++)</td>
+                            <td>@log.InjectionDate.ToString("dd/MM/yyyy")</td>
+                            <td><strong>@(log.VACCINES != null ? log.VACCINES.VaccineName : "Vắc-xin")</strong></td>
+                            <td>@(log.BatchNumber ?? "LOT-DEFAULT")</td>
+                            <td>BS. @doctorName</td>
+                            <td>@(log.ReactionNote ?? "Bình thường")</td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+
+        @{
+            var pendingSchedules = Model.REMINDERS_SCHEDULE?
+                .Where(r => r.Status != null && r.Status.Trim().ToUpper() == "PENDING")
+                .OrderBy(r => r.ScheduledDate)
+                .ToList();
+        }
+
+        @if (pendingSchedules != null && pendingSchedules.Any())
+        {
+            <h3 style="font-size: 16px; color: #d97706; margin-top: 24px; margin-bottom: 8px;">⏳ LỊCH TIÊM NHẮC LẠI TIẾP THEO</h3>
+            <table>
+                <thead>
+                    <tr style="background: #d97706;">
+                        <th>Ngày hẹn tái khám</th>
+                        <th>Vắc-xin cần tiêm</th>
+                        <th>Trạng thái</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var r in pendingSchedules)
+                    {
+                        <tr>
+                            <td><strong style="color: #d97706;">@r.ScheduledDate.ToString("dd/MM/yyyy")</strong></td>
+                            <td>@(r.VACCINES != null ? r.VACCINES.VaccineName : "Vắc-xin")</td>
+                            <td>Chờ tiêm tái khám</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+
+        <div style="margin-top: 40px; display: flex; justify-content: space-between; text-align: center;">
+            <div>
+                <p style="font-size: 13px; font-weight: 600; margin-bottom: 50px;">CHỦ THÚ CƯNG</p>
+                <p style="font-size: 13px; color: #64748b;">(Ký & ghi rõ họ tên)</p>
+            </div>
+            <div>
+                <p style="font-size: 13px; font-weight: 600; margin-bottom: 50px;">BÁC SĨ THÚ Y XÁC NHẬN</p>
+                <p style="font-size: 13px; color: #64748b;">(Ký & đóng dấu)</p>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>
